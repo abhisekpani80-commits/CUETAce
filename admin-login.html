@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Restricted Access</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <!-- No public CSS to avoid revealing this is part of CUET TEST -->
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      background: #0d1117;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .card {
+      background: #161b22;
+      border: 1px solid #30363d;
+      border-radius: 12px;
+      width: 100%;
+      max-width: 400px;
+      padding: 40px 36px;
+      box-shadow: 0 16px 40px rgba(0,0,0,0.5);
+    }
+    .logo {
+      text-align: center;
+      margin-bottom: 32px;
+    }
+    .logo-icon {
+      width: 56px; height: 56px;
+      background: linear-gradient(135deg, #1a3a6b, #003580);
+      border-radius: 14px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 26px; margin: 0 auto 12px;
+      box-shadow: 0 4px 16px rgba(0,53,128,0.4);
+    }
+    .logo h1 { font-size: 18px; color: #e6edf3; font-weight: 700; }
+    .logo p { font-size: 12px; color: #8b949e; margin-top: 4px; }
+    .field { margin-bottom: 18px; }
+    label { display: block; font-size: 12px; font-weight: 600; color: #8b949e; margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.5px; }
+    input {
+      width: 100%; padding: 10px 14px;
+      background: #0d1117; border: 1px solid #30363d;
+      border-radius: 8px; color: #e6edf3;
+      font-size: 14px; font-family: inherit;
+      transition: border-color 0.2s;
+      outline: none;
+    }
+    input:focus { border-color: #388bfd; }
+    input::placeholder { color: #484f58; }
+    .btn {
+      width: 100%; padding: 11px;
+      background: #1f6feb;
+      color: #fff; border: none;
+      border-radius: 8px; font-size: 14px;
+      font-weight: 700; cursor: pointer;
+      font-family: inherit; letter-spacing: 0.3px;
+      transition: background 0.2s;
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+      margin-top: 8px;
+    }
+    .btn:hover { background: #388bfd; }
+    .btn:disabled { background: #21262d; color: #484f58; cursor: not-allowed; }
+    .error {
+      background: #3d1c1c; border: 1px solid #f85149;
+      border-radius: 6px; padding: 10px 14px;
+      font-size: 13px; color: #f85149;
+      margin-bottom: 16px; display: none;
+    }
+    .error.show { display: block; }
+    .divider { border: 0; border-top: 1px solid #21262d; margin: 24px 0; }
+    .back-link { text-align: center; font-size: 12px; color: #8b949e; }
+    .back-link a { color: #58a6ff; text-decoration: none; }
+    .back-link a:hover { text-decoration: underline; }
+    .spinner {
+      width: 16px; height: 16px; border: 2px solid rgba(255,255,255,0.3);
+      border-top-color: #fff; border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .attempts-warn {
+      font-size: 11px; color: #d29922; text-align: center;
+      margin-top: 10px; display: none;
+    }
+    .two-factor {
+      display: none;
+      text-align: center;
+      padding: 10px 0;
+    }
+    .two-factor p { font-size: 13px; color: #8b949e; margin-bottom: 12px; }
+    .otp-input {
+      font-size: 24px !important; text-align: center !important;
+      letter-spacing: 12px !important; font-weight: 700 !important;
+    }
+  </style>
+</head>
+<body>
+
+<div class="card">
+  <div class="logo">
+    <div class="logo-icon">🛡️</div>
+    <h1>Restricted Access</h1>
+    <p>Authorised personnel only</p>
+  </div>
+
+  <div class="error" id="errBox"></div>
+
+  <div id="loginForm">
+    <div class="field">
+      <label for="adminEmail">Email Address</label>
+      <input type="email" id="adminEmail" placeholder="admin@yourdomain.com" autocomplete="email" autofocus>
+    </div>
+    <div class="field">
+      <label for="adminPass">Password</label>
+      <input type="password" id="adminPass" placeholder="Enter password" autocomplete="current-password" onkeydown="if(event.key==='Enter')doAdminLogin()">
+    </div>
+
+    <!-- API Key Section - multi-provider -->
+    <details id="apiDetails" style="margin-bottom:18px;border:1px solid #30363d;border-radius:8px;padding:12px;">
+      <summary style="cursor:pointer;font-size:11px;color:#8b949e;font-weight:700;letter-spacing:0.5px;text-transform:uppercase;list-style:none;outline:none;">▶ AI API Key (Optional)</summary>
+      <div style="margin-top:10px;">
+        <div style="font-size:11px;color:#8b949e;margin-bottom:10px;line-height:1.5;">Saved securely to Firebase. Powers <strong style="color:#e6edf3;">AceGuide AI</strong> + test analysis for all students. Never shown to students.</div>
+
+        <label style="font-size:11px;color:#8b949e;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;display:block;margin-bottom:5px;">AI Provider</label>
+        <select id="apiProvider" style="width:100%;padding:8px 10px;background:#0d1117;border:1px solid #30363d;border-radius:6px;color:#e6edf3;font-size:13px;font-family:inherit;margin-bottom:10px;outline:none;" onchange="updateKeyPlaceholder()">
+          <option value="nvidia">NVIDIA NIM (nvapi-...)</option>
+          <option value="anthropic">Anthropic Claude (sk-ant-...)</option>
+          <option value="gemini">Google Gemini (AIzaSy...)</option>
+          <option value="openai">OpenAI (sk-proj-... or sk-...)</option>
+          <option value="groq">Groq (gsk_...)</option>
+        </select>
+
+        <label style="font-size:11px;color:#8b949e;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;display:block;margin-bottom:5px;">API Key</label>
+        <input type="password" id="apiKeyInput" placeholder="nvapi-..." style="font-family:monospace;font-size:12px;letter-spacing:0.5px;" autocomplete="off">
+        <div id="apiProviderNote" style="font-size:10px;color:#484f58;margin-top:6px;line-height:1.5;">NVIDIA NIM — free quota, supports Llama 3, Mistral, Gemma. Get key at build.nvidia.com</div>
+      </div>
+    </details>
+
+    <button class="btn" id="loginBtn" onclick="doAdminLogin()">
+      <span id="btnText">Sign In</span>
+    </button>
+    <div class="attempts-warn" id="attemptsWarn"></div>
+
+    <hr class="divider">
+
+    <div class="back-link">
+      Forgot password? <a href="#" onclick="showReset(event)">Reset via Firebase Console</a>
+    </div>
+  </div>
+
+  <div class="two-factor" id="resetForm">
+    <p>Enter your admin email to receive a password reset link.</p>
+    <div class="field">
+      <label for="resetEmail">Admin Email</label>
+      <input type="email" id="resetEmail" placeholder="admin@yourdomain.com">
+    </div>
+    <button class="btn" id="resetBtn" onclick="doReset()">Send Reset Link</button>
+    <div style="margin-top:14px;">
+      <a href="#" onclick="showLogin(event)" style="color:#58a6ff;font-size:12px;">← Back to Sign In</a>
+    </div>
+  </div>
+
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
+<script src="firebase-config.js"></script>
+<script>
+  let attempts = parseInt(sessionStorage.getItem('admin_attempts') || '0');
+  const MAX_ATTEMPTS = 5;
+
+  function showError(msg) {
+    const el = document.getElementById('errBox');
+    el.textContent = msg;
+    el.classList.add('show');
+  }
+  function hideError() { document.getElementById('errBox').classList.remove('show'); }
+
+  function showReset(e) {
+    e.preventDefault();
+    hideError();
+    document.getElementById('loginForm').style.display = 'none';
+    document.getElementById('resetForm').style.display = 'block';
+  }
+  function showLogin(e) {
+    e.preventDefault();
+    hideError();
+    document.getElementById('loginForm').style.display = 'block';
+    document.getElementById('resetForm').style.display = 'none';
+  }
+
+  const PROVIDER_INFO = {
+    nvidia:    { placeholder: 'nvapi-...', note: 'NVIDIA NIM — free quota, Llama 3/Mistral/Gemma. Get key: <a href="https://build.nvidia.com" target="_blank" style="color:#58a6ff;">build.nvidia.com</a>' },
+    anthropic: { placeholder: 'sk-ant-api03-...', note: 'Anthropic Claude. Get key: <a href="https://console.anthropic.com" target="_blank" style="color:#58a6ff;">console.anthropic.com</a>' },
+    gemini:    { placeholder: 'AIzaSy...', note: 'Google Gemini — free tier available. Get key: <a href="https://aistudio.google.com/apikey" target="_blank" style="color:#58a6ff;">aistudio.google.com</a>' },
+    openai:    { placeholder: 'sk-proj-... or sk-...', note: 'OpenAI GPT-4o / GPT-4o mini. Get key: <a href="https://platform.openai.com/api-keys" target="_blank" style="color:#58a6ff;">platform.openai.com</a>' },
+    groq:      { placeholder: 'gsk_...', note: 'Groq — ultra-fast, free tier. Llama 3, Mixtral. Get key: <a href="https://console.groq.com/keys" target="_blank" style="color:#58a6ff;">console.groq.com</a>' },
+  };
+
+  function updateKeyPlaceholder() {
+    const p = document.getElementById('apiProvider').value;
+    const info = PROVIDER_INFO[p];
+    document.getElementById('apiKeyInput').placeholder = info.placeholder;
+    document.getElementById('apiProviderNote').innerHTML = info.note;
+  }
+
+  async function doAdminLogin() {
+    hideError();
+
+    if (attempts >= MAX_ATTEMPTS) {
+      showError('Too many failed attempts. Access temporarily blocked. Try again later.');
+      return;
+    }
+
+    const email = document.getElementById('adminEmail').value.trim().toLowerCase();
+    const pass = document.getElementById('adminPass').value;
+
+    if (!email) { showError('Please enter your email address.'); return; }
+    if (!pass) { showError('Please enter your password.'); return; }
+
+    const btn = document.getElementById('loginBtn');
+    btn.disabled = true;
+    document.getElementById('btnText').innerHTML = '<span class="spinner"></span>';
+
+    try {
+      if (!window.firebaseAuth) throw new Error('Firebase not connected.');
+
+      // Sign in with Firebase Auth
+      const cred = await window.firebaseAuth.signInWithEmailAndPassword(email, pass);
+
+      // Verify the user has admin role in Firestore
+      const db = window.firebaseDB;
+      if (db) {
+        const adminDoc = await db.collection('admins').doc(cred.user.uid).get();
+        if (!adminDoc.exists || !adminDoc.data().isAdmin) {
+          await window.firebaseAuth.signOut();
+          attempts++;
+          sessionStorage.setItem('admin_attempts', attempts);
+          throw new Error('Access denied. This account does not have admin privileges.');
+        }
+      }
+
+      // Log admin login
+      if (window.firebaseDB) {
+        await window.firebaseDB.collection('admin_logs').add({
+          uid: cred.user.uid, email: email,
+          action: 'ADMIN_LOGIN', timestamp: new Date().toISOString(),
+          ua: navigator.userAgent.substring(0, 100)
+        });
+      }
+
+      // Set admin session
+      sessionStorage.setItem('admin_auth', JSON.stringify({ uid: cred.user.uid, email: email, loginAt: Date.now() }));
+      sessionStorage.removeItem('admin_attempts');
+
+      // Save API key + provider to Firestore if provided
+      const apiKey = document.getElementById('apiKeyInput').value.trim();
+      const apiProvider = document.getElementById('apiProvider').value;
+      if (apiKey && window.firebaseDB) {
+        try {
+          await window.firebaseDB.collection('config').doc('api_keys').set({
+            key: apiKey,
+            provider: apiProvider,
+            updatedAt: new Date().toISOString()
+          }, { merge: true });
+        } catch(e) { console.warn('Failed to save API key:', e); }
+      }
+
+      // Redirect to admin panel
+      window.location.href = 'admin.html';
+
+    } catch(err) {
+      let msg = err.message || 'Login failed.';
+      if (err.code === 'auth/user-not-found' || err.code === 'auth/wrong-password' || err.code === 'auth/invalid-credential') {
+        attempts++;
+        sessionStorage.setItem('admin_attempts', attempts);
+        const left = MAX_ATTEMPTS - attempts;
+        msg = 'Incorrect email or password.' + (left > 0 ? ' ' + left + ' attempt(s) remaining.' : ' Account temporarily locked.');
+        const warn = document.getElementById('attemptsWarn');
+        warn.textContent = '⚠️ ' + left + ' attempt(s) remaining before lockout';
+        warn.style.display = left > 0 ? 'block' : 'none';
+      } else if (err.code === 'auth/too-many-requests') {
+        msg = 'Too many failed attempts. Firebase has temporarily blocked this account. Try again in 1 hour.';
+      } else if (err.code === 'auth/network-request-failed') {
+        msg = 'Network error. Check your internet connection.';
+      }
+      showError(msg);
+      btn.disabled = false;
+      document.getElementById('btnText').textContent = 'Sign In';
+    }
+  }
+
+  async function doReset() {
+    hideError();
+    const email = document.getElementById('resetEmail').value.trim();
+    if (!email) { showError('Please enter your admin email address.'); return; }
+
+    const btn = document.getElementById('resetBtn');
+    btn.disabled = true;
+    btn.textContent = 'Sending...';
+
+    try {
+      await window.firebaseAuth.sendPasswordResetEmail(email);
+      document.getElementById('resetForm').innerHTML = '<div style="text-align:center;padding:10px 0;"><div style="font-size:48px;margin-bottom:12px;">📬</div><p style="color:#3fb950;font-size:14px;font-weight:700;">Reset link sent!</p><p style="color:#8b949e;font-size:13px;margin-top:8px;">Check your inbox at <strong style="color:#e6edf3;">' + email + '</strong><br>and follow the link to reset your password.</p><br><a href="#" onclick="showLogin(event)" style="color:#58a6ff;font-size:13px;">← Back to Sign In</a></div>';
+    } catch(err) {
+      showError(err.code === 'auth/user-not-found' ? 'No admin account found with this email.' : (err.message || 'Failed to send reset email.'));
+      btn.disabled = false;
+      btn.textContent = 'Send Reset Link';
+    }
+  }
+
+  // Check if already admin-authenticated
+  window.addEventListener('DOMContentLoaded', function() {
+    if (!window.firebaseAuth) return;
+    window.firebaseAuth.onAuthStateChanged(function(fbUser) {
+      if (fbUser) {
+        const adminSession = sessionStorage.getItem('admin_auth');
+        if (adminSession) {
+          window.location.href = 'admin.html';
+        }
+      }
+    });
+    document.getElementById('adminEmail').focus();
+  });
+</script>
+</body>
+</html>

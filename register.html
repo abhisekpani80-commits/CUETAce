@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#003580">
+  <title>CUETAce — Smart CUET Prep</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="base.css">
+  <link rel="stylesheet" href="login.css">
+  <style>
+    .register-card { max-width: 520px; }
+    .step-indicator {
+      display: flex; align-items: center; justify-content: center;
+      gap: 0; margin-bottom: 24px;
+    }
+    .step { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+    .step-circle {
+      width: 32px; height: 32px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 800; font-size: 13px; transition: all 0.3s;
+      background: #e0e0e0; color: #9E9E9E;
+    }
+    .step.active .step-circle { background: var(--nta-navy); color: #fff; }
+    .step.done .step-circle { background: #2E7D32; color: #fff; }
+    .step-label { font-size: 10px; color: #9E9E9E; font-weight: 600; text-transform: uppercase; }
+    .step.active .step-label { color: var(--nta-navy); }
+    .step.done .step-label { color: #2E7D32; }
+    .step-line { width: 60px; height: 2px; background: #e0e0e0; margin-bottom: 18px; transition: background 0.3s; }
+    .step-line.done { background: #2E7D32; }
+
+    .form-section { display: none; }
+    .form-section.active { display: block; }
+
+    .password-strength { margin-top: 6px; }
+    .strength-bar { height: 4px; border-radius: 2px; background: #e0e0e0; margin-bottom: 4px; overflow: hidden; }
+    .strength-fill { height: 100%; border-radius: 2px; transition: all 0.3s; width: 0; }
+    .strength-label { font-size: 11px; color: #9E9E9E; }
+
+    .success-screen { text-align: center; padding: 20px 0; }
+    .success-icon { font-size: 64px; margin-bottom: 16px; }
+    .success-screen h3 { font-size: 20px; font-weight: 800; color: #2E7D32; margin-bottom: 8px; }
+    .success-screen p { font-size: 14px; color: #616161; margin-bottom: 20px; }
+    .info-box { background: #E8F5E9; border: 1px solid #A5D6A7; border-radius: 8px; padding: 14px; font-size: 13px; text-align: left; margin-bottom: 20px; }
+    .info-box strong { color: var(--nta-navy); }
+    .info-row { display: flex; gap: 8px; align-items: center; margin-bottom: 6px; }
+    .info-row:last-child { margin-bottom: 0; }
+  </style>
+</head>
+
+<body>
+  <div class="tricolor-bar"></div>
+
+  <header class="login-header">
+    <div class="header-brand">
+      <div class="nta-emblem">NTA</div>
+      <div class="header-title">
+        <h1>National Testing Agency</h1>
+        <p>CUET TEST</p>
+      </div>
+    </div>
+    <a href="index.html" style="color:rgba(255,255,255,0.8);font-size:13px;font-weight:600;text-decoration:none;">← Back to Login</a>
+  </header>
+
+  <main class="login-main">
+    <div class="login-card register-card" role="main">
+      <div class="login-card-header">
+        <div class="cuet-logo">CUET TEST</div>
+        <div class="cuet-sub">CREATE YOUR ACCOUNT</div>
+      </div>
+
+      <div class="login-card-body">
+        <h2>📝 Student Registration</h2>
+
+        <!-- Step Indicator -->
+        <div class="step-indicator" id="stepIndicator">
+          <div class="step active" id="step1">
+            <div class="step-circle">1</div>
+            <div class="step-label">Identity</div>
+          </div>
+          <div class="step-line" id="line1"></div>
+          <div class="step" id="step2">
+            <div class="step-circle">2</div>
+            <div class="step-label">Security</div>
+          </div>
+          <div class="step-line" id="line2"></div>
+          <div class="step" id="step3">
+            <div class="step-circle">3</div>
+            <div class="step-label">Done</div>
+          </div>
+        </div>
+
+        <!-- Error Banner -->
+        <div class="login-error" id="regError" role="alert" aria-live="polite">
+          <span>⚠️</span>
+          <span id="regErrorMsg"></span>
+        </div>
+
+        <!-- STEP 1: Identity -->
+        <div class="form-section active" id="section1">
+          <div class="form-group">
+            <label class="form-label" for="regName">Full Name <span style="color:#C62828;">*</span></label>
+            <div class="input-icon-wrap">
+              <span class="icon">👤</span>
+              <input type="text" class="form-control" id="regName" placeholder="e.g., Rahul Sharma" autocomplete="name" required>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="regRoll">Roll Number / Candidate ID <span style="color:#C62828;">*</span></label>
+            <div class="input-icon-wrap">
+              <span class="icon">🎓</span>
+              <input type="text" class="form-control" id="regRoll" placeholder="e.g., CUET2025001" autocomplete="off" style="text-transform:uppercase;" required>
+            </div>
+            <div style="font-size:11px;color:#9E9E9E;margin-top:4px;">This will be your permanent login ID. Cannot be changed later.</div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Date of Birth (DD / MM / YYYY) <span style="color:#C62828;">*</span></label>
+            <div class="dob-wrap">
+              <input type="text" class="form-control" id="regDD" placeholder="DD" maxlength="2" inputmode="numeric">
+              <input type="text" class="form-control" id="regMM" placeholder="MM" maxlength="2" inputmode="numeric">
+              <input type="text" class="form-control" id="regYYYY" placeholder="YYYY" maxlength="4" inputmode="numeric">
+            </div>
+            <div style="font-size:11px;color:#9E9E9E;margin-top:4px;">Used to verify your identity when logging in.</div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="regEmail">Email Address <span style="color:#9E9E9E;font-weight:400;">(Optional)</span></label>
+            <div class="input-icon-wrap">
+              <span class="icon">📧</span>
+              <input type="email" class="form-control" id="regEmail" placeholder="your@email.com" autocomplete="email">
+            </div>
+          </div>
+
+          <button type="button" class="btn-login" id="nextBtn1" onclick="goStep2()">
+            Next: Set Password →
+          </button>
+        </div>
+
+        <!-- STEP 2: Security -->
+        <div class="form-section" id="section2">
+          <div style="background:#F3F6FF;border:1px solid #BBCBF8;border-radius:8px;padding:12px 14px;margin-bottom:18px;font-size:13px;">
+            <strong style="color:var(--nta-navy);">Setting password for:</strong><br>
+            <span id="previewRoll" style="font-family:monospace;font-size:15px;font-weight:800;color:var(--nta-navy);"></span>
+            — <span id="previewName" style="color:#424242;"></span>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="regPass">Create Password <span style="color:#C62828;">*</span></label>
+            <div class="input-icon-wrap">
+              <span class="icon">🔒</span>
+              <input type="password" class="form-control" id="regPass" placeholder="Minimum 6 characters" autocomplete="new-password" oninput="checkStrength(this.value)" required>
+              <button type="button" class="eye-toggle" id="eyeToggle1" onclick="togglePass('regPass','eyeToggle1')">👁️</button>
+            </div>
+            <div class="password-strength">
+              <div class="strength-bar"><div class="strength-fill" id="strengthFill"></div></div>
+              <div class="strength-label" id="strengthLabel">Enter a password</div>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="regPassConfirm">Confirm Password <span style="color:#C62828;">*</span></label>
+            <div class="input-icon-wrap">
+              <span class="icon">🔒</span>
+              <input type="password" class="form-control" id="regPassConfirm" placeholder="Re-enter your password" autocomplete="new-password" required>
+              <button type="button" class="eye-toggle" id="eyeToggle2" onclick="togglePass('regPassConfirm','eyeToggle2')">👁️</button>
+            </div>
+          </div>
+
+          <div class="terms-check">
+            <input type="checkbox" id="regTerms">
+            <label for="regTerms">
+              I confirm all the above details are correct. I agree to the <a href="#" onclick="event.preventDefault()">Terms & Conditions</a> and will not use unfair means during any examination.
+            </label>
+          </div>
+
+          <div style="display:flex;gap:10px;margin-top:16px;">
+            <button type="button" class="btn-login" id="backBtn" onclick="goStep1()" style="background:#9E9E9E;flex:0 0 auto;width:auto;padding:0 20px;">← Back</button>
+            <button type="button" class="btn-login" id="registerBtn" onclick="doRegister()">
+              <span id="registerBtnText">🎓 Create My Account</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- STEP 3: Success -->
+        <div class="form-section" id="section3">
+          <div class="success-screen">
+            <div class="success-icon">🎉</div>
+            <h3>Account Created!</h3>
+            <p>Your CUET TEST account has been successfully created.</p>
+            <div class="info-box">
+              <div class="info-row">🎓 <div><strong>Roll Number:</strong> <span id="successRoll" style="font-family:monospace;font-weight:800;color:var(--nta-navy);"></span></div></div>
+              <div class="info-row">👤 <div><strong>Name:</strong> <span id="successName"></span></div></div>
+              <div class="info-row">📅 <div><strong>DOB:</strong> <span id="successDOB"></span></div></div>
+              <div class="info-row" style="margin-top:8px;padding-top:8px;border-top:1px solid #C8E6C9;">
+                <span>💡</span>
+                <div style="font-size:12px;color:#555;">Save your Roll Number and DOB — you'll need them every time you login.</div>
+              </div>
+            </div>
+            <a href="instructions.html" class="btn-login" style="display:block;text-align:center;text-decoration:none;">▶ Start My First Test</a>
+            <a href="index.html" style="display:block;text-align:center;margin-top:12px;font-size:13px;color:#616161;">← Go to Login</a>
+          </div>
+        </div>
+
+      </div><!-- end card-body -->
+    </div>
+  </main>
+
+  <footer class="login-footer">
+    <p>
+      <strong style="color:rgba(255,153,51,0.9)">⚠️ UNOFFICIAL MOCK TEST PLATFORM</strong> — For practice only. Not affiliated with NTA.<br>
+      <a href="https://wa.me/919556436685?text=Hi, I need help creating my account" target="_blank" style="color:#25D366;">📲 Need help? WhatsApp: +91 9556436685</a>
+    </p>
+  </footer>
+
+  <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
+  <script src="firebase-config.js"></script>
+  <script src="utils.js"></script>
+  <script>
+    // If already logged in, redirect
+    window.addEventListener('DOMContentLoaded', function() {
+      if (window.firebaseAuth) {
+        window.firebaseAuth.onAuthStateChanged(function(u) {
+          if (u && Store.get('currentUser')) window.location.href = 'home.html';
+        });
+      }
+    });
+
+    // ─── DOB AUTO-ADVANCE ────────────────────────────────────────────────────
+    document.getElementById('regDD').addEventListener('input', function() { if (this.value.length >= 2) document.getElementById('regMM').focus(); });
+    document.getElementById('regMM').addEventListener('input', function() { if (this.value.length >= 2) document.getElementById('regYYYY').focus(); });
+
+    // ─── ROLL NUMBER UPPERCASE ───────────────────────────────────────────────
+    document.getElementById('regRoll').addEventListener('input', function() { this.value = this.value.toUpperCase(); });
+
+    // ─── PASSWORD STRENGTH ───────────────────────────────────────────────────
+    function checkStrength(val) {
+      const fill = document.getElementById('strengthFill');
+      const label = document.getElementById('strengthLabel');
+      let score = 0;
+      if (val.length >= 6) score++;
+      if (val.length >= 8) score++;
+      if (/[A-Z]/.test(val)) score++;
+      if (/[0-9]/.test(val)) score++;
+      if (/[^A-Za-z0-9]/.test(val)) score++;
+      const configs = [
+        { w:'0%', c:'#e0e0e0', t:'Enter a password' },
+        { w:'25%', c:'#F44336', t:'Weak' },
+        { w:'50%', c:'#FF9800', t:'Fair' },
+        { w:'75%', c:'#FFC107', t:'Good' },
+        { w:'100%', c:'#4CAF50', t:'Strong ✅' },
+        { w:'100%', c:'#2E7D32', t:'Very Strong 🔒' },
+      ];
+      const cfg = configs[Math.min(score, 5)];
+      fill.style.width = cfg.w; fill.style.background = cfg.c; label.textContent = cfg.t;
+      label.style.color = cfg.c;
+    }
+
+    function togglePass(inputId, btnId) {
+      const el = document.getElementById(inputId);
+      const btn = document.getElementById(btnId);
+      el.type = el.type === 'password' ? 'text' : 'password';
+      btn.textContent = el.type === 'password' ? '👁️' : '🙈';
+    }
+
+    // ─── ERROR / HIDE ────────────────────────────────────────────────────────
+    function showError(msg) {
+      const el = document.getElementById('regError');
+      document.getElementById('regErrorMsg').textContent = msg;
+      el.classList.add('show');
+      el.scrollIntoView({ behavior:'smooth', block:'nearest' });
+    }
+    function hideError() { document.getElementById('regError').classList.remove('show'); }
+
+    // ─── STEP NAVIGATION ─────────────────────────────────────────────────────
+    function goStep2() {
+      hideError();
+      const name = document.getElementById('regName').value.trim();
+      const roll = document.getElementById('regRoll').value.trim().toUpperCase();
+      const dd = document.getElementById('regDD').value.trim().padStart(2, '0');
+      const mm = document.getElementById('regMM').value.trim().padStart(2, '0');
+      const yyyy = document.getElementById('regYYYY').value.trim();
+
+      if (!name || name.length < 2) { showError('Please enter your full name (at least 2 characters).'); return; }
+      if (!roll || roll.length < 4) { showError('Please enter a valid Roll Number (minimum 4 characters).'); return; }
+      if (!/^[A-Z0-9]+$/i.test(roll)) { showError('Roll Number can only contain letters and numbers. No spaces or special characters.'); return; }
+      if (!dd || !mm || !yyyy || yyyy.length < 4) { showError('Please enter a valid Date of Birth.'); return; }
+      const day = parseInt(dd), month = parseInt(mm), year = parseInt(yyyy);
+      if (day < 1 || day > 31 || month < 1 || month > 12 || year < 1990 || year > 2010) {
+        showError('Please enter a valid Date of Birth.'); return;
+      }
+
+      document.getElementById('previewRoll').textContent = roll;
+      document.getElementById('previewName').textContent = name;
+
+      document.getElementById('section1').classList.remove('active');
+      document.getElementById('section2').classList.add('active');
+      document.getElementById('step1').classList.remove('active'); document.getElementById('step1').classList.add('done');
+      document.getElementById('line1').classList.add('done');
+      document.getElementById('step2').classList.add('active');
+    }
+
+    function goStep1() {
+      hideError();
+      document.getElementById('section2').classList.remove('active');
+      document.getElementById('section1').classList.add('active');
+      document.getElementById('step2').classList.remove('active');
+      document.getElementById('step1').classList.remove('done'); document.getElementById('step1').classList.add('active');
+      document.getElementById('line1').classList.remove('done');
+    }
+
+    // ─── REGISTER ─────────────────────────────────────────────────────────────
+    async function doRegister() {
+      hideError();
+
+      const name = document.getElementById('regName').value.trim();
+      const roll = document.getElementById('regRoll').value.trim().toUpperCase();
+      const dd = document.getElementById('regDD').value.trim().padStart(2, '0');
+      const mm = document.getElementById('regMM').value.trim().padStart(2, '0');
+      const yyyy = document.getElementById('regYYYY').value.trim();
+      const dob = dd + '/' + mm + '/' + yyyy;
+      const email = document.getElementById('regEmail').value.trim();
+      const pass = document.getElementById('regPass').value;
+      const passConfirm = document.getElementById('regPassConfirm').value;
+
+      if (!pass || pass.length < 6) { showError('Password must be at least 6 characters.'); return; }
+      if (pass !== passConfirm) { showError('Passwords do not match. Please check and try again.'); return; }
+      if (!document.getElementById('regTerms').checked) { showError('Please accept the Terms & Conditions to continue.'); return; }
+
+      const btn = document.getElementById('registerBtn');
+      btn.disabled = true;
+      document.getElementById('registerBtnText').innerHTML = '<span class="spinner"></span> Creating account...';
+
+      try {
+        const user = await registerUser(roll, name, dob, pass, email);
+
+        // Save session
+        Store.set('currentUser', user);
+        Store.set('loginAttempts', 0);
+        logUserActivity('REGISTER');
+
+        // Show success screen
+        document.getElementById('successRoll').textContent = roll;
+        document.getElementById('successName').textContent = name;
+        document.getElementById('successDOB').textContent = dob;
+
+        document.getElementById('section2').classList.remove('active');
+        document.getElementById('section3').classList.add('active');
+        document.getElementById('step2').classList.remove('active'); document.getElementById('step2').classList.add('done');
+        document.getElementById('line2').classList.add('done');
+        document.getElementById('step3').classList.add('done');
+
+      } catch (err) {
+        let msg = err.message || 'Registration failed. Please try again.';
+        if (err.code === 'auth/email-already-in-use') {
+          msg = '⚠️ This Roll Number is already registered. Please login instead, or contact support if this is an error.';
+        } else if (err.code === 'auth/weak-password') {
+          msg = '❌ Password is too weak. Please use at least 6 characters with letters and numbers.';
+        } else if (err.code === 'auth/network-request-failed') {
+          msg = '🌐 Network error. Please check your internet connection and try again.';
+        }
+        showError(msg);
+        btn.disabled = false;
+        document.getElementById('registerBtnText').textContent = '🎓 Create My Account';
+      }
+    }
+  </script>
+</body>
+</html>

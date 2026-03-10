@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CUETAce — Initial Setup</title>
+  <style>
+    *{box-sizing:border-box;margin:0;padding:0}
+    body{font-family:'Segoe UI',sans-serif;background:#f0f4ff;min-height:100vh;display:flex;align-items:flex-start;justify-content:center;padding:40px 20px}
+    .wrap{width:100%;max-width:540px}
+    h1{font-size:22px;color:#003087;margin-bottom:4px}
+    .subtitle{font-size:13px;color:#64748b;margin-bottom:24px}
+    .card{background:#fff;border-radius:14px;padding:28px;box-shadow:0 4px 20px rgba(0,0,0,.08);margin-bottom:16px}
+    .card h2{font-size:15px;color:#003087;margin-bottom:16px;padding-bottom:10px;border-bottom:2px solid #e2e8f0}
+    label{display:block;font-size:11px;font-weight:700;color:#475569;margin-bottom:5px;text-transform:uppercase;letter-spacing:.4px}
+    input{width:100%;padding:10px 13px;border:1.5px solid #e2e8f0;border-radius:8px;font-size:14px;font-family:inherit;margin-bottom:14px;outline:none;transition:border-color .2s}
+    input:focus{border-color:#003087}
+    .btn{width:100%;padding:12px;border:none;border-radius:8px;font-size:14px;font-weight:800;cursor:pointer;font-family:inherit;color:#fff;margin-top:4px}
+    .btn-navy{background:#003087}.btn-navy:hover{background:#1a4ba0}
+    .btn-green{background:#2E7D32}.btn-green:hover{background:#1b5e20}
+    .btn:disabled{background:#94a3b8;cursor:not-allowed}
+    .msg{border-radius:8px;padding:13px;font-size:13px;margin-top:12px;display:none;line-height:1.6}
+    .msg.ok{background:#DCFCE7;color:#166534;border:1px solid #86EFAC;display:block}
+    .msg.err{background:#FEE2E2;color:#991B1B;border:1px solid #FCA5A5;display:block}
+    .warn{background:#FEF3C7;border:1px solid #FDE68A;border-radius:8px;padding:13px;font-size:12px;color:#92400E;margin-bottom:20px;line-height:1.6}
+    .step{display:flex;align-items:flex-start;gap:10px;margin-bottom:10px;font-size:13px;color:#374151;padding:8px;border-radius:6px}
+    .step-num{width:26px;height:26px;background:#003087;color:#fff;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;flex-shrink:0}
+    code{background:#F1F5F9;padding:2px 6px;border-radius:4px;font-size:12px}
+    hr{border:0;border-top:1px solid #e2e8f0;margin:14px 0}
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <h1>⚙️ CUETAce — Initial Setup</h1>
+  <p class="subtitle">Run once to configure your platform. <strong>Delete this file from GitHub immediately after.</strong></p>
+
+  <div class="warn">⚠️ <strong>SECURITY:</strong> This page creates admin and demo accounts. Delete <code>setup-admin.html</code> from GitHub the moment setup is done.</div>
+
+  <div class="card">
+    <h2>🔌 Firebase Status</h2>
+    <div id="fbStatus" style="font-size:13px;color:#64748b;padding:6px 0">Checking...</div>
+    <button class="btn btn-navy" onclick="checkFirebase()" style="margin-top:10px">🔄 Recheck</button>
+  </div>
+
+  <div class="card">
+    <h2>🛡️ Step 1 — Create Admin Account</h2>
+    <p style="font-size:12px;color:#64748b;margin-bottom:14px">Used to log in at <code>/admin-login.html</code>. Keep private.</p>
+    <label>Admin Email</label>
+    <input type="email" id="adminEmail" placeholder="your-email@gmail.com">
+    <label>Admin Password (min 8 chars)</label>
+    <input type="password" id="adminPass" placeholder="Strong password">
+    <button class="btn btn-navy" id="adminBtn" onclick="createAdmin()">Create Admin Account</button>
+    <div class="msg" id="adminMsg"></div>
+  </div>
+
+  <div class="card">
+    <h2>👤 Step 2 — Create Demo Student Account</h2>
+    <p style="font-size:12px;color:#64748b;margin-bottom:14px">Creates the test account shown on the login page.</p>
+    <div style="background:#F8FAFF;border:1px solid #e2e8f0;border-radius:8px;padding:12px;margin-bottom:14px;font-size:12px;color:#374151">
+      Roll: <code>CUET2025001</code> &nbsp;|&nbsp; DOB: <code>01/01/2000</code> &nbsp;|&nbsp; Password: <code>test123</code>
+    </div>
+    <button class="btn btn-green" id="demoBtn" onclick="createDemo()">Create Demo Account</button>
+    <div class="msg" id="demoMsg"></div>
+  </div>
+
+  <div class="card" id="summaryCard" style="display:none">
+    <h2>✅ Setup Complete!</h2>
+    <div class="step"><span style="font-size:18px">✅</span> Firebase connected</div>
+    <div class="step"><span style="font-size:18px">✅</span> Admin account created</div>
+    <div class="step"><span style="font-size:18px">✅</span> Demo account created</div>
+    <hr>
+    <div class="step"><div class="step-num">1</div><div>Go to <a href="admin-login.html" style="color:#003087;font-weight:700">/admin-login.html</a> and sign in with your admin credentials</div></div>
+    <div class="step"><div class="step-num">2</div><div>Paste your AI API key in the expandable section and click Sign In</div></div>
+    <div class="step" style="background:#FEE2E2;border:1px solid #FCA5A5"><div class="step-num" style="background:#C62828">!</div><strong style="color:#991B1B">DELETE setup-admin.html from GitHub NOW!</strong></div>
+  </div>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
+<script src="firebase-config.js"></script>
+<script src="utils.js"></script>
+<script>
+let adminDone=false,demoDone=false;
+
+function checkFirebase(){
+  const el=document.getElementById('fbStatus');
+  if(window.firebaseAuth&&window.firebaseDB){
+    el.innerHTML='<strong style="color:#2E7D32">✅ Connected!</strong> Firebase Auth and Firestore are ready.';
+  } else {
+    el.innerHTML='<strong style="color:#C62828">❌ Not connected.</strong> Check internet and firebase-config.js.';
+  }
+}
+
+async function createAdmin(){
+  const email=document.getElementById('adminEmail').value.trim().toLowerCase();
+  const pass=document.getElementById('adminPass').value;
+  const msg=document.getElementById('adminMsg');
+  msg.className='msg';
+  if(!email){msg.className='msg err';msg.textContent='Enter admin email.';return}
+  if(!pass||pass.length<8){msg.className='msg err';msg.textContent='Password must be 8+ characters.';return}
+  if(!window.firebaseAuth){msg.className='msg err';msg.textContent='Firebase not connected.';return}
+  const btn=document.getElementById('adminBtn');
+  btn.disabled=true;btn.textContent='Creating...';
+  try{
+    const cred=await window.firebaseAuth.createUserWithEmailAndPassword(email,pass);
+    await window.firebaseDB.collection('admins').doc(cred.user.uid).set({uid:cred.user.uid,email,isAdmin:true,createdAt:new Date().toISOString()});
+    msg.className='msg ok';
+    msg.innerHTML='✅ Admin created!<br>Email: <code>'+email+'</code><br><strong>Use this at /admin-login.html</strong>';
+    adminDone=true;checkSummary();
+  }catch(err){
+    let m=err.message;
+    if(err.code==='auth/email-already-in-use')m='Email already registered. Use it at /admin-login.html directly.';
+    msg.className='msg err';msg.textContent='❌ '+m;
+    btn.disabled=false;btn.textContent='Create Admin Account';
+  }
+}
+
+async function createDemo(){
+  const msg=document.getElementById('demoMsg');
+  msg.className='msg';
+  if(!window.firebaseAuth||!window.firebaseDB){msg.className='msg err';msg.textContent='Firebase not connected.';return}
+  const btn=document.getElementById('demoBtn');
+  btn.disabled=true;btn.textContent='Creating...';
+  try{
+    const existing=await window.firebaseDB.collection('users').doc('CUET2025001').get();
+    if(existing.exists){
+      msg.className='msg ok';msg.innerHTML='✅ Demo account already exists!<br>Roll: <code>CUET2025001</code> | DOB: <code>01/01/2000</code> | Pass: <code>test123</code>';
+      demoDone=true;checkSummary();return;
+    }
+    const firebaseEmail='cuet2025001@cuettest.in';
+    const cred=await window.firebaseAuth.createUserWithEmailAndPassword(firebaseEmail,'test123');
+    await window.firebaseDB.collection('users').doc('CUET2025001').set({
+      rollNumber:'CUET2025001',name:'Demo Student',dob:'01/01/2000',email:'',
+      createdAt:new Date().toISOString(),isAdmin:false,isSuspended:false,uid:cred.user.uid
+    });
+    await cred.user.updateProfile({displayName:'Demo Student'});
+    msg.className='msg ok';msg.innerHTML='✅ Demo account created!<br>Roll: <code>CUET2025001</code> | DOB: <code>01/01/2000</code> | Pass: <code>test123</code>';
+    demoDone=true;checkSummary();
+  }catch(err){
+    if(err.code==='auth/email-already-in-use'){
+      // Auth exists, just ensure Firestore doc exists
+      await window.firebaseDB.collection('users').doc('CUET2025001').set({
+        rollNumber:'CUET2025001',name:'Demo Student',dob:'01/01/2000',email:'',
+        createdAt:new Date().toISOString(),isAdmin:false,isSuspended:false
+      },{merge:true}).catch(()=>{});
+      msg.className='msg ok';msg.innerHTML='✅ Demo account ready!';
+      demoDone=true;checkSummary();return;
+    }
+    msg.className='msg err';msg.textContent='❌ '+err.message;
+    btn.disabled=false;btn.textContent='Create Demo Account';
+  }
+}
+
+function checkSummary(){
+  if(adminDone&&demoDone){
+    document.getElementById('summaryCard').style.display='block';
+    document.getElementById('summaryCard').scrollIntoView({behavior:'smooth'});
+  }
+}
+
+window.addEventListener('DOMContentLoaded',checkFirebase);
+</script>
+</body>
+</html>

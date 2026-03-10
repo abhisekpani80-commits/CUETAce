@@ -1,0 +1,950 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#003087">
+  <title>CUETAce — Smart CUET Preparation</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="base.css">
+  <style>
+    :root {
+      --ace-bg: #f0f4ff;
+      --ace-card: #ffffff;
+      --ace-border: #e4eaf5;
+      --ace-navy: #003087;
+      --ace-blue: #1a4ba0;
+      --ace-saffron: #FF9933;
+      --ace-green: #2E7D32;
+      --ace-purple: #6B21A8;
+      --ace-text: #1a1f36;
+      --ace-muted: #64748b;
+    }
+    * { box-sizing: border-box; }
+    body { background: var(--ace-bg); font-family: 'Lato', sans-serif; color: var(--ace-text); min-height: 100vh; display: flex; flex-direction: column; }
+
+    /* ─── HEADER ─── */
+    .ace-header {
+      background: var(--ace-navy);
+      padding: 0 28px;
+      height: 58px;
+      display: flex; align-items: center; justify-content: space-between;
+      position: sticky; top: 0; z-index: 100;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.25);
+    }
+    .ace-brand { display: flex; align-items: center; gap: 12px; }
+    .ace-logo-box {
+      background: var(--ace-saffron);
+      color: var(--ace-navy);
+      font-weight: 900; font-size: 13px;
+      padding: 4px 9px; border-radius: 5px;
+      letter-spacing: 0.5px;
+    }
+    .ace-brand-text { color: #fff; }
+    .ace-brand-text strong { font-size: 16px; font-weight: 900; letter-spacing: 0.3px; }
+    .ace-brand-text small { font-size: 10px; opacity: 0.65; display: block; margin-top: -2px; }
+    .ace-nav { display: flex; align-items: center; gap: 6px; }
+    .ace-nav a {
+      color: rgba(255,255,255,0.75); font-size: 13px; font-weight: 600;
+      text-decoration: none; padding: 6px 12px; border-radius: 6px;
+      transition: all 0.2s;
+    }
+    .ace-nav a:hover, .ace-nav a.active { color: #fff; background: rgba(255,255,255,0.12); }
+    .ace-header-right { display: flex; align-items: center; gap: 12px; }
+    .user-chip {
+      display: flex; align-items: center; gap: 8px;
+      background: rgba(255,255,255,0.1); border-radius: 24px;
+      padding: 4px 12px 4px 4px; cursor: default;
+    }
+    .user-avatar {
+      width: 30px; height: 30px; border-radius: 50%;
+      background: var(--ace-blue); border: 2px solid rgba(255,255,255,0.3);
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 800; font-size: 11px; color: #fff; flex-shrink: 0;
+    }
+    .user-chip-name { font-size: 12px; font-weight: 700; color: #fff; }
+    .user-chip-roll { font-size: 10px; color: rgba(255,255,255,0.6); }
+    .btn-logout-sm {
+      background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2);
+      color: rgba(255,255,255,0.8); font-size: 12px; font-weight: 600;
+      padding: 5px 12px; border-radius: 5px; cursor: pointer;
+      font-family: inherit; transition: all 0.2s;
+    }
+    .btn-logout-sm:hover { background: rgba(255,255,255,0.2); color: #fff; }
+
+    /* ─── FREE BANNER ─── */
+    .promo-banner {
+      background: linear-gradient(90deg, #2E7D32, #388E3C);
+      color: #fff; text-align: center; padding: 8px 16px;
+      font-size: 12.5px; font-weight: 600;
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+    }
+
+    /* ─── MAIN LAYOUT ─── */
+    .ace-main { flex: 1; max-width: 1140px; margin: 0 auto; width: 100%; padding: 24px 20px; display: grid; grid-template-columns: 1fr 288px; gap: 24px; align-items: start; }
+    @media(max-width: 900px){ .ace-main { grid-template-columns: 1fr; } .ace-sidebar { display: none; } }
+
+    /* ─── HERO ─── */
+    .hero-card {
+      background: linear-gradient(135deg, var(--ace-navy) 0%, #1a3a7a 60%, #1a4ba0 100%);
+      border-radius: 16px; padding: 28px 32px;
+      color: #fff; position: relative; overflow: hidden;
+      margin-bottom: 20px;
+    }
+    .hero-card::before {
+      content: ''; position: absolute; right: -40px; top: -40px;
+      width: 240px; height: 240px; border-radius: 50%;
+      background: rgba(255,153,51,0.08);
+    }
+    .hero-card::after {
+      content: ''; position: absolute; right: 60px; bottom: -60px;
+      width: 160px; height: 160px; border-radius: 50%;
+      background: rgba(255,255,255,0.04);
+    }
+    .hero-top { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 20px; }
+    .hero-greeting { font-size: 22px; font-weight: 900; }
+    .hero-greeting span { color: var(--ace-saffron); }
+    .hero-sub { font-size: 13px; opacity: 0.75; margin-top: 4px; }
+    .hero-badge { background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.2); border-radius: 20px; padding: 5px 14px; font-size: 12px; font-weight: 700; white-space: nowrap; }
+    .stats-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; position: relative; z-index: 1; }
+    @media(max-width:600px){ .stats-row { grid-template-columns: repeat(2, 1fr); } }
+    .stat-pill {
+      background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.15);
+      border-radius: 10px; padding: 12px 14px; text-align: center;
+    }
+    .stat-pill .val { font-size: 22px; font-weight: 900; display: block; line-height: 1; }
+    .stat-pill .lbl { font-size: 10px; opacity: 0.7; margin-top: 4px; text-transform: uppercase; letter-spacing: 0.5px; }
+
+    /* ─── SECTION HEADER ─── */
+    .section-hd { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+    .section-hd h2 { font-size: 16px; font-weight: 800; color: var(--ace-navy); }
+    .section-hd small { font-size: 12px; color: var(--ace-muted); }
+
+    /* ─── SUBJECT TABS ─── */
+    .subject-tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 20px; }
+    .stab {
+      padding: 7px 16px; border-radius: 20px; font-size: 13px; font-weight: 700;
+      border: 2px solid var(--ace-border); background: #fff; color: var(--ace-muted);
+      cursor: pointer; transition: all 0.2s; white-space: nowrap;
+    }
+    .stab:hover { border-color: var(--ace-navy); color: var(--ace-navy); }
+    .stab.active { background: var(--ace-navy); color: #fff; border-color: var(--ace-navy); }
+    .stab .stab-count { font-size: 10px; background: rgba(0,0,0,0.1); border-radius: 10px; padding: 1px 6px; margin-left: 4px; }
+    .stab.active .stab-count { background: rgba(255,255,255,0.2); }
+
+    /* ─── TEST CARDS ─── */
+    .tests-grid { display: flex; flex-direction: column; gap: 12px; }
+    .test-card {
+      background: var(--ace-card); border: 1.5px solid var(--ace-border);
+      border-radius: 14px; padding: 18px 20px;
+      display: flex; align-items: center; gap: 16px;
+      transition: all 0.2s; cursor: default;
+    }
+    .test-card:hover { border-color: #9EC0FF; box-shadow: 0 4px 20px rgba(0,48,135,0.08); transform: translateY(-1px); }
+    .test-card.is-free { border-color: #86EFAC; }
+    .test-card.is-locked { border-color: #E9D5FF; }
+    .test-subject-icon {
+      width: 52px; height: 52px; border-radius: 12px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 24px; flex-shrink: 0;
+    }
+    .icon-physics { background: #EFF6FF; }
+    .icon-chemistry { background: #FFF7ED; }
+    .icon-english { background: #F0FDF4; }
+    .icon-gat { background: #FDF4FF; }
+    .icon-general { background: #EFF6FF; }
+    .test-body { flex: 1; min-width: 0; }
+    .test-title-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 5px; }
+    .test-name { font-size: 15px; font-weight: 800; color: var(--ace-navy); }
+    .badge-free { background: #DCFCE7; color: #166534; font-size: 10px; font-weight: 800; padding: 2px 8px; border-radius: 10px; }
+    .badge-locked { background: #F3E8FF; color: #6B21A8; font-size: 10px; font-weight: 800; padding: 2px 8px; border-radius: 10px; }
+    .badge-new { background: #FEF3C7; color: #92400E; font-size: 10px; font-weight: 800; padding: 2px 8px; border-radius: 10px; }
+    .test-meta-row { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; font-size: 12px; color: var(--ace-muted); }
+    .test-meta-row span { display: flex; align-items: center; gap: 3px; }
+    .test-history-row { display: flex; gap: 10px; margin-top: 7px; flex-wrap: wrap; }
+    .history-chip { background: #F1F5F9; color: #475569; font-size: 11px; font-weight: 700; padding: 2px 10px; border-radius: 8px; }
+    .test-actions { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; flex-shrink: 0; }
+    .btn-start-test {
+      background: var(--ace-green); color: #fff; border: none;
+      padding: 10px 20px; border-radius: 8px; font-size: 13px; font-weight: 800;
+      cursor: pointer; transition: all 0.2s; font-family: inherit; white-space: nowrap;
+    }
+    .btn-start-test:hover { background: #1b5e20; transform: translateY(-1px); box-shadow: 0 4px 12px rgba(46,125,50,0.3); }
+    .btn-unlock-test {
+      background: var(--ace-purple); color: #fff; border: none;
+      padding: 10px 20px; border-radius: 8px; font-size: 13px; font-weight: 800;
+      cursor: pointer; transition: all 0.2s; font-family: inherit; white-space: nowrap;
+    }
+    .btn-unlock-test:hover { background: #581c87; }
+    .test-price-tag { font-size: 14px; font-weight: 900; color: var(--ace-purple); }
+
+    /* ─── PRICING SECTION ─── */
+    .pricing-wrap {
+      background: var(--ace-card); border: 1.5px solid var(--ace-border);
+      border-radius: 14px; padding: 24px; margin-bottom: 20px;
+    }
+    .pricing-wrap h3 { font-size: 15px; font-weight: 800; color: var(--ace-navy); margin-bottom: 4px; }
+    .pricing-wrap p { font-size: 12px; color: var(--ace-muted); margin-bottom: 16px; }
+    .plans-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; }
+    .plan-card {
+      border: 1.5px solid var(--ace-border); border-radius: 10px;
+      padding: 14px; text-align: center; transition: all 0.2s; background: #FAFBFF;
+    }
+    .plan-card:hover { border-color: var(--ace-navy); transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,48,135,0.08); }
+    .plan-card.hot { border-color: var(--ace-saffron); background: #FFFBF0; }
+    .plan-name { font-size: 12px; font-weight: 800; color: var(--ace-navy); margin-bottom: 4px; }
+    .plan-price { font-size: 20px; font-weight: 900; color: #1a1f36; margin-bottom: 6px; }
+    .plan-feat { font-size: 10px; color: var(--ace-muted); line-height: 1.5; margin-bottom: 10px; }
+    .plan-btn { display: block; padding: 6px 8px; border-radius: 6px; font-size: 11px; font-weight: 800; text-decoration: none; text-align: center; transition: all 0.2s; }
+    .plan-btn-primary { background: var(--ace-navy); color: #fff; }
+    .plan-btn-primary:hover { background: var(--ace-blue); }
+    .plan-btn-saffron { background: var(--ace-saffron); color: var(--ace-navy); }
+    .plan-btn-saffron:hover { background: #e67300; }
+    .plan-btn-disabled { background: #f1f5f9; color: #94a3b8; cursor: default; }
+
+    /* ─── WA STRIP ─── */
+    .wa-strip {
+      background: #F0FFF4; border: 1px solid #86EFAC;
+      border-radius: 10px; padding: 12px 16px;
+      display: flex; align-items: center; gap: 12px;
+      font-size: 13px; color: #14532D; margin-bottom: 20px;
+    }
+    .wa-btn-sm { background: #25D366; color: #fff; text-decoration: none; padding: 7px 14px; border-radius: 6px; font-size: 12px; font-weight: 800; white-space: nowrap; display: inline-flex; align-items: center; gap: 5px; }
+
+    /* ─── HISTORY ─── */
+    .history-wrap { background: var(--ace-card); border: 1.5px solid var(--ace-border); border-radius: 14px; padding: 20px; }
+    .history-wrap h3 { font-size: 15px; font-weight: 800; color: var(--ace-navy); margin-bottom: 14px; padding-bottom: 10px; border-bottom: 2px solid var(--ace-border); }
+    .hist-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    .hist-table th { background: var(--ace-navy); color: #fff; padding: 9px 12px; text-align: left; font-weight: 700; }
+    .hist-table th:first-child { border-radius: 6px 0 0 0; }
+    .hist-table th:last-child { border-radius: 0 6px 0 0; }
+    .hist-table td { padding: 9px 12px; border-bottom: 1px solid var(--ace-border); }
+    .hist-table tr:last-child td { border-bottom: none; }
+    .hist-table tr:hover td { background: #F8FAFF; }
+    .score-chip { display: inline-flex; padding: 2px 10px; border-radius: 10px; font-weight: 800; font-size: 11px; }
+    .chip-high { background: #DCFCE7; color: #166534; }
+    .chip-mid { background: #FEF9C3; color: #854D0E; }
+    .chip-low { background: #FFE4E6; color: #9F1239; }
+    .no-hist { text-align: center; padding: 28px; color: var(--ace-muted); font-size: 14px; }
+
+    /* ─── SIDEBAR ─── */
+    .ace-sidebar { position: sticky; top: 78px; display: flex; flex-direction: column; gap: 16px; }
+    .side-card { background: var(--ace-card); border: 1.5px solid var(--ace-border); border-radius: 14px; padding: 18px; }
+    .side-card h4 { font-size: 13px; font-weight: 800; color: var(--ace-navy); margin-bottom: 12px; display: flex; align-items: center; gap: 6px; }
+    .progress-bar-wrap { margin-bottom: 10px; }
+    .progress-label { display: flex; justify-content: space-between; font-size: 11px; color: var(--ace-muted); margin-bottom: 4px; }
+    .progress-track { background: #e2e8f0; border-radius: 4px; height: 7px; overflow: hidden; }
+    .progress-fill { height: 100%; border-radius: 4px; background: var(--ace-navy); transition: width 0.8s; }
+    .leaderboard-list { display: flex; flex-direction: column; gap: 6px; }
+    .lb-row { display: flex; align-items: center; gap: 8px; padding: 6px 9px; border-radius: 8px; background: #F8FAFF; font-size: 11px; }
+    .lb-row.me { background: #FEF3C7; border: 1px solid #FDE68A; }
+    .lb-medal { font-weight: 900; color: #E65100; width: 18px; text-align: center; flex-shrink: 0; }
+    .lb-name { font-weight: 700; color: var(--ace-navy); flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .lb-score { font-weight: 900; color: var(--ace-green); }
+    .tip-card { background: linear-gradient(135deg, #EFF6FF, #F0FDF4); }
+    .tip-text { font-size: 12px; color: #374151; line-height: 1.6; }
+    .tip-rotate { font-size: 10px; color: var(--ace-muted); margin-top: 8px; cursor: pointer; }
+    .tip-rotate:hover { color: var(--ace-navy); }
+
+    /* ─── AI CHAT WIDGET ─── */
+    .ai-fab {
+      position: fixed; bottom: 28px; right: 28px;
+      width: 56px; height: 56px; border-radius: 50%;
+      background: linear-gradient(135deg, #003087, #1a4ba0);
+      color: #fff; border: none; cursor: pointer;
+      box-shadow: 0 6px 24px rgba(0,48,135,0.4);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 24px; transition: all 0.3s; z-index: 500;
+    }
+    .ai-fab:hover { transform: scale(1.1); box-shadow: 0 8px 32px rgba(0,48,135,0.5); }
+    .ai-fab-label {
+      position: fixed; bottom: 32px; right: 92px;
+      background: var(--ace-navy); color: #fff;
+      font-size: 12px; font-weight: 700; padding: 6px 12px; border-radius: 20px;
+      white-space: nowrap; pointer-events: none; z-index: 500;
+      opacity: 0; transform: translateX(8px);
+      transition: all 0.3s;
+    }
+    .ai-fab:hover ~ .ai-fab-label { opacity: 1; transform: translateX(0); }
+
+    /* AI Chat Modal */
+    .ai-chat-overlay {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.3); z-index: 1000;
+      display: none; align-items: flex-end; justify-content: flex-end;
+      padding: 20px;
+    }
+    .ai-chat-overlay.open { display: flex; }
+    .ai-chat-box {
+      background: #fff; border-radius: 16px; width: 360px; max-height: 540px;
+      display: flex; flex-direction: column;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+      animation: slideUp 0.3s ease;
+    }
+    @keyframes slideUp { from { transform: translateY(20px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+    .ai-chat-header {
+      background: linear-gradient(135deg, var(--ace-navy), var(--ace-blue));
+      color: #fff; padding: 14px 18px; border-radius: 16px 16px 0 0;
+      display: flex; align-items: center; gap: 10px;
+    }
+    .ai-header-icon { width: 34px; height: 34px; background: rgba(255,255,255,0.15); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0; }
+    .ai-header-text strong { font-size: 14px; font-weight: 800; display: block; }
+    .ai-header-text small { font-size: 10px; opacity: 0.75; }
+    .ai-close { margin-left: auto; background: none; border: none; color: rgba(255,255,255,0.7); font-size: 20px; cursor: pointer; line-height: 1; padding: 2px 6px; }
+    .ai-close:hover { color: #fff; }
+    .ai-messages { flex: 1; overflow-y: auto; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+    .ai-msg { max-width: 85%; padding: 10px 13px; border-radius: 12px; font-size: 13px; line-height: 1.5; }
+    .ai-msg.bot { background: #F1F5F9; color: #1a1f36; border-radius: 4px 12px 12px 12px; align-self: flex-start; }
+    .ai-msg.user { background: var(--ace-navy); color: #fff; border-radius: 12px 4px 12px 12px; align-self: flex-end; }
+    .ai-msg.loading { background: #F1F5F9; }
+    .ai-typing { display: flex; gap: 4px; align-items: center; padding: 4px 0; }
+    .ai-dot { width: 7px; height: 7px; background: #94a3b8; border-radius: 50%; animation: bounce 1.2s infinite; }
+    .ai-dot:nth-child(2) { animation-delay: 0.2s; }
+    .ai-dot:nth-child(3) { animation-delay: 0.4s; }
+    @keyframes bounce { 0%,60%,100%{transform:translateY(0)} 30%{transform:translateY(-6px)} }
+    .ai-quick-btns { display: flex; gap: 6px; flex-wrap: wrap; padding: 0 14px 10px; }
+    .ai-qbtn {
+      background: #F1F5F9; border: 1px solid var(--ace-border);
+      color: var(--ace-navy); font-size: 11px; font-weight: 700;
+      padding: 5px 10px; border-radius: 12px; cursor: pointer;
+      transition: all 0.2s; font-family: inherit;
+    }
+    .ai-qbtn:hover { background: var(--ace-navy); color: #fff; border-color: var(--ace-navy); }
+    .ai-input-row {
+      display: flex; gap: 8px; padding: 12px 14px;
+      border-top: 1px solid var(--ace-border);
+    }
+    .ai-input {
+      flex: 1; padding: 8px 12px; border: 1.5px solid var(--ace-border);
+      border-radius: 20px; font-size: 13px; font-family: inherit;
+      outline: none; transition: border-color 0.2s;
+    }
+    .ai-input:focus { border-color: var(--ace-navy); }
+    .ai-send {
+      background: var(--ace-navy); color: #fff; border: none;
+      width: 34px; height: 34px; border-radius: 50%; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 16px; transition: all 0.2s; flex-shrink: 0;
+    }
+    .ai-send:hover { background: var(--ace-blue); }
+    .ai-send:disabled { background: #94a3b8; cursor: not-allowed; }
+
+    /* ─── LOCK MODAL ─── */
+    .lock-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 2000; display: none; align-items: center; justify-content: center; padding: 20px; }
+    .lock-overlay.open { display: flex; }
+    .lock-box { background: #fff; border-radius: 16px; max-width: 480px; width: 100%; padding: 28px; box-shadow: 0 20px 60px rgba(0,0,0,0.2); }
+    .lock-title { font-size: 18px; font-weight: 900; color: var(--ace-navy); margin-bottom: 6px; }
+    .lock-sub { font-size: 13px; color: var(--ace-muted); margin-bottom: 20px; }
+    .lock-plans { display: flex; flex-direction: column; gap: 8px; margin-bottom: 20px; }
+    .lock-plan-link { display: flex; align-items: center; justify-content: space-between; padding: 12px 14px; border: 1.5px solid var(--ace-border); border-radius: 10px; text-decoration: none; transition: all 0.2s; }
+    .lock-plan-link:hover { border-color: var(--ace-navy); background: #F8FAFF; }
+    .lock-plan-link b { display: block; font-size: 14px; color: var(--ace-navy); }
+    .lock-plan-link small { font-size: 11px; color: var(--ace-muted); }
+    .lock-plan-price { font-size: 16px; font-weight: 900; color: #C62828; flex-shrink: 0; margin-left: 12px; }
+    .lock-or { display: flex; align-items: center; gap: 10px; margin: 16px 0; }
+    .lock-or hr { flex: 1; border: 0; border-top: 1px solid var(--ace-border); }
+    .lock-or span { font-size: 11px; color: var(--ace-muted); font-weight: 700; }
+    .lock-code-input { width: 100%; padding: 10px 14px; border: 2px solid #e2e8f0; border-radius: 8px; font-size: 16px; font-family: monospace; text-align: center; letter-spacing: 4px; font-weight: 800; text-transform: uppercase; outline: none; transition: border-color 0.2s; }
+    .lock-code-input:focus { border-color: var(--ace-navy); }
+    .lock-err { font-size: 12px; color: #C62828; text-align: center; margin-top: 6px; display: none; }
+    .lock-ok { font-size: 12px; color: var(--ace-green); text-align: center; margin-top: 6px; display: none; font-weight: 700; }
+    .lock-actions { display: flex; gap: 10px; margin-top: 12px; }
+    .btn-unlock-go { flex: 1; background: var(--ace-navy); color: #fff; border: none; padding: 11px; border-radius: 8px; font-size: 13px; font-weight: 800; cursor: pointer; font-family: inherit; transition: all 0.2s; }
+    .btn-unlock-go:hover { background: var(--ace-blue); }
+    .btn-close-lock { background: #f1f5f9; color: #475569; border: none; padding: 11px 18px; border-radius: 8px; font-size: 13px; font-weight: 700; cursor: pointer; font-family: inherit; }
+
+    /* ─── FOOTER ─── */
+    .ace-footer {
+      background: #1a1f36; color: rgba(255,255,255,0.5);
+      text-align: center; padding: 14px 20px; font-size: 11px; margin-top: auto;
+    }
+    .ace-footer a { color: #25D366; text-decoration: none; }
+  </style>
+</head>
+<body>
+
+<div class="tricolor-bar"></div>
+
+<!-- HEADER -->
+<header class="ace-header">
+  <div class="ace-brand">
+    <div class="ace-logo-box">NTA</div>
+    <div class="ace-brand-text">
+      <strong>CUETAce</strong>
+      <small>Smart CUET Preparation Portal</small>
+    </div>
+  </div>
+  <nav class="ace-nav">
+    <a href="home.html" class="active">🏠 Home</a>
+    <a href="result.html" onclick="checkResult(event)">📊 Results</a>
+  </nav>
+  <div class="ace-header-right">
+    <div class="user-chip">
+      <div class="user-avatar" id="uAvatar">—</div>
+      <div>
+        <div class="user-chip-name" id="uName">—</div>
+        <div class="user-chip-roll" id="uRoll">—</div>
+      </div>
+    </div>
+    <button class="btn-logout-sm" onclick="logout()">⬅ Logout</button>
+  </div>
+</header>
+
+<!-- FREE BANNER -->
+<div class="promo-banner">
+  🎁 <strong>5 FREE Tests</strong> available — General Test, Physics, Chemistry, English & GAT — Start immediately, no payment needed!
+</div>
+
+<!-- MAIN -->
+<div class="ace-main">
+
+  <!-- LEFT COLUMN -->
+  <div class="ace-left">
+
+    <!-- HERO -->
+    <div class="hero-card">
+      <div class="hero-top">
+        <div>
+          <div class="hero-greeting">Hello, <span id="heroName">Student</span>! 👋</div>
+          <div class="hero-sub">Ready to ace your CUET? Your preparation dashboard is all set.</div>
+        </div>
+        <div class="hero-badge" id="heroBadge">🎓 Free Plan</div>
+      </div>
+      <div class="stats-row">
+        <div class="stat-pill">
+          <span class="val" id="statTests">0</span>
+          <span class="lbl">Tests Taken</span>
+        </div>
+        <div class="stat-pill">
+          <span class="val" id="statBest">—</span>
+          <span class="lbl">Best Score</span>
+        </div>
+        <div class="stat-pill">
+          <span class="val" id="statAcc">—</span>
+          <span class="lbl">Avg Accuracy</span>
+        </div>
+        <div class="stat-pill">
+          <span class="val" id="statFree">5</span>
+          <span class="lbl">Free Tests</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- SUBJECT TABS -->
+    <div class="section-hd">
+      <h2>📚 Available Tests</h2>
+      <small id="tabCount">Loading...</small>
+    </div>
+
+    <div class="subject-tabs" id="subjectTabs">
+      <button class="stab active" data-subject="all" onclick="filterTab(this,'all')">All Tests <span class="stab-count" id="cnt-all">—</span></button>
+      <button class="stab" data-subject="General Test" onclick="filterTab(this,'General Test')">📋 General <span class="stab-count" id="cnt-general">—</span></button>
+      <button class="stab" data-subject="Physics" onclick="filterTab(this,'Physics')">⚗️ Physics <span class="stab-count" id="cnt-physics">—</span></button>
+      <button class="stab" data-subject="Chemistry" onclick="filterTab(this,'Chemistry')">🧪 Chemistry <span class="stab-count" id="cnt-chemistry">—</span></button>
+      <button class="stab" data-subject="English" onclick="filterTab(this,'English')">📖 English <span class="stab-count" id="cnt-english">—</span></button>
+      <button class="stab" data-subject="GAT" onclick="filterTab(this,'GAT')">🧠 GAT <span class="stab-count" id="cnt-gat">—</span></button>
+    </div>
+
+    <!-- TEST CARDS -->
+    <div class="tests-grid" id="testsGrid">
+      <div style="text-align:center;padding:32px;color:var(--ace-muted);">Loading tests...</div>
+    </div>
+
+    <!-- PRICING -->
+    <div class="pricing-wrap" style="margin-top:24px;">
+      <h3>💎 Unlock Premium Tests</h3>
+      <p>Get access to all mock tests with full AI analysis, unlimited attempts, and PDF reports.</p>
+      <div class="plans-grid">
+        <div class="plan-card">
+          <div class="plan-name">Single Test</div>
+          <div class="plan-price">₹49</div>
+          <div class="plan-feat">1 specific test<br>Lifetime access</div>
+          <a href="https://wa.me/919556436685?text=Hi, I want to buy a Single Test for ₹49" target="_blank" class="plan-btn plan-btn-primary">Buy Now</a>
+        </div>
+        <div class="plan-card">
+          <div class="plan-name">Subject Pack</div>
+          <div class="plan-price">₹149</div>
+          <div class="plan-feat">All tests in one subject<br>Lifetime access</div>
+          <a href="https://wa.me/919556436685?text=Hi, I want to buy a Subject Pack for ₹149" target="_blank" class="plan-btn plan-btn-primary">Buy Now</a>
+        </div>
+        <div class="plan-card hot">
+          <div class="plan-name">🔥 Full Series</div>
+          <div class="plan-price">₹399</div>
+          <div class="plan-feat">Every test & subject<br>Lifetime access</div>
+          <a href="https://wa.me/919556436685?text=Hi, I want the Full Series Pass for ₹399" target="_blank" class="plan-btn plan-btn-saffron">Best Value</a>
+        </div>
+        <div class="plan-card">
+          <div class="plan-name">Weekly Pass</div>
+          <div class="plan-price">₹99<small style="font-size:12px;font-weight:500;">/wk</small></div>
+          <div class="plan-feat">Everything unlocked<br>Valid 7 days</div>
+          <a href="https://wa.me/919556436685?text=Hi, I want the Weekly Pass for ₹99" target="_blank" class="plan-btn plan-btn-primary">Subscribe</a>
+        </div>
+        <div class="plan-card">
+          <div class="plan-name">Free</div>
+          <div class="plan-price">₹0</div>
+          <div class="plan-feat">5 free tests included<br>+ AI Analysis</div>
+          <span class="plan-btn plan-btn-disabled">Current Plan</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- WA STRIP -->
+    <div class="wa-strip">
+      <span style="font-size:20px;">💬</span>
+      <div style="flex:1;">Need custom subject combos? <strong>WhatsApp us</strong> — we tailor packs to your CUET requirements.
+        <a href="https://wa.me/919556436685?text=Hi, I need a custom CUET subject pack" target="_blank" style="color:#14532D;margin-left:8px;font-weight:700;">Chat →</a>
+      </div>
+      <a href="https://wa.me/919556436685?text=Hi, I want to unlock a CUET mock test" target="_blank" class="wa-btn-sm">💬 WhatsApp</a>
+    </div>
+
+    <!-- ATTEMPT HISTORY -->
+    <div class="history-wrap">
+      <h3>📊 My Attempt History</h3>
+      <div id="historyWrap">
+        <table class="hist-table" id="histTable" style="display:none;">
+          <thead><tr><th>Test</th><th>Date</th><th>Score</th><th>Accuracy</th><th>Action</th></tr></thead>
+          <tbody id="histBody"></tbody>
+        </table>
+        <div class="no-hist" id="noHist">📋 No attempts yet — start a <strong>Free Test</strong> above!</div>
+      </div>
+    </div>
+
+  </div><!-- end ace-left -->
+
+  <!-- SIDEBAR -->
+  <aside class="ace-sidebar">
+
+    <!-- Progress -->
+    <div class="side-card">
+      <h4>📈 Subject Progress</h4>
+      <div id="subjectProgress">
+        <div style="text-align:center;color:var(--ace-muted);font-size:12px;padding:8px;">Take tests to see progress</div>
+      </div>
+    </div>
+
+    <!-- Leaderboard -->
+    <div class="side-card">
+      <h4>🏆 Global Rankings <span style="background:#DCFCE7;color:#166534;font-size:9px;font-weight:800;padding:2px 6px;border-radius:8px;">LIVE</span></h4>
+      <div id="liveRankings" class="leaderboard-list">
+        <div style="text-align:center;color:var(--ace-muted);font-size:11px;padding:10px;">Loading rankings...</div>
+      </div>
+      <hr style="border:0;border-top:1px solid var(--ace-border);margin:12px 0;">
+      <a href="https://wa.me/919556436685" target="_blank" class="wa-btn-sm" style="width:100%;justify-content:center;font-size:11px;margin-top:2px;">💬 Get Help</a>
+    </div>
+
+    <!-- CUET Tip of Day -->
+    <div class="side-card tip-card">
+      <h4>💡 CUET Tip</h4>
+      <div class="tip-text" id="tipText">Loading tip...</div>
+      <div class="tip-rotate" onclick="nextTip()">↻ Next tip</div>
+    </div>
+
+    <!-- Study guide -->
+    <div class="side-card" style="background:linear-gradient(135deg,#1a1f36,#003087);color:#fff;">
+      <h4 style="color:#fff;">🤖 AceGuide AI</h4>
+      <div style="font-size:12px;opacity:0.8;margin-bottom:12px;">Your personal CUET preparation assistant. Ask anything!</div>
+      <button onclick="openAIChat()" style="width:100%;background:var(--ace-saffron);color:var(--ace-navy);border:none;padding:9px;border-radius:8px;font-size:13px;font-weight:800;cursor:pointer;font-family:inherit;">Chat with AceGuide →</button>
+    </div>
+
+  </aside>
+
+</div><!-- end ace-main -->
+
+<!-- FOOTER -->
+<footer class="ace-footer">
+  ⚠️ <strong>UNOFFICIAL MOCK TEST PLATFORM</strong> — Not affiliated with NTA. Scores hold no official value.<br>
+  Official CUET: <a href="https://cuet.nta.nic.in" target="_blank">cuet.nta.nic.in</a> &nbsp;|&nbsp;
+  <a href="https://wa.me/919556436685" target="_blank">📲 +91 9556436685</a>
+</footer>
+
+<!-- AI CHAT WIDGET -->
+<button class="ai-fab" onclick="openAIChat()" title="AceGuide AI Assistant">🤖</button>
+<div class="ai-fab-label">AceGuide AI</div>
+
+<div class="ai-chat-overlay" id="aiChatOverlay" onclick="handleOverlayClick(event)">
+  <div class="ai-chat-box" id="aiChatBox">
+    <div class="ai-chat-header">
+      <div class="ai-header-icon">🤖</div>
+      <div class="ai-header-text">
+        <strong>AceGuide AI</strong>
+        <small>Powered by Claude · Your CUET guide</small>
+      </div>
+      <button class="ai-close" onclick="closeAIChat()">×</button>
+    </div>
+    <div class="ai-messages" id="aiMessages">
+      <div class="ai-msg bot" id="aiWelcome">
+        Hi! I'm <strong>AceGuide</strong> 👋<br>
+        I'm here to help you prepare for CUET. Ask me about tests, study strategies, marking schemes, or how to use this platform!
+      </div>
+    </div>
+    <div class="ai-quick-btns" id="aiQuickBtns">
+      <button class="ai-qbtn" onclick="sendQuick('How do I start a test?')">How to start?</button>
+      <button class="ai-qbtn" onclick="sendQuick('What is the marking scheme?')">Marking scheme</button>
+      <button class="ai-qbtn" onclick="sendQuick('Which subject should I focus on first?')">Which subject first?</button>
+      <button class="ai-qbtn" onclick="sendQuick('Give me a 15-day CUET study plan')">Study plan</button>
+    </div>
+    <div class="ai-input-row">
+      <input class="ai-input" id="aiInput" placeholder="Ask AceGuide anything..." onkeydown="if(event.key==='Enter')sendAIMessage()">
+      <button class="ai-send" id="aiSendBtn" onclick="sendAIMessage()">➤</button>
+    </div>
+  </div>
+</div>
+
+<!-- LOCK MODAL -->
+<div class="lock-overlay" id="lockOverlay" onclick="if(event.target===this)closeLockModal()">
+  <div class="lock-box">
+    <div class="lock-title">🔒 Premium Test</div>
+    <div class="lock-sub">This test requires a paid plan. Choose an option below:</div>
+    <div class="lock-plans">
+      <a id="lpSingle" target="_blank" class="lock-plan-link">
+        <div><b>Single Test</b><small>Unlock this specific test — forever</small></div>
+        <span class="lock-plan-price">₹49</span>
+      </a>
+      <a id="lpSubject" target="_blank" class="lock-plan-link">
+        <div><b>Subject Pack</b><small id="lpSubjectText">Unlock all tests in this subject</small></div>
+        <span class="lock-plan-price">₹149</span>
+      </a>
+      <a href="https://wa.me/919556436685?text=Hi, I want the Full Series Pass for ₹399" target="_blank" class="lock-plan-link">
+        <div><b>Full Series Pass</b><small>Every test, every subject — forever</small></div>
+        <span class="lock-plan-price">₹399</span>
+      </a>
+    </div>
+    <div class="lock-or"><hr><span>OR</span><hr></div>
+    <div style="font-size:13px;color:#374151;margin-bottom:8px;font-weight:600;">Have an unlock code?</div>
+    <input type="text" class="lock-code-input" id="lockCodeInput" placeholder="CUET-XXXX-XXXX" maxlength="14">
+    <div id="lockCodeErr" class="lock-err"></div>
+    <div id="lockCodeOk" class="lock-ok"></div>
+    <div class="lock-actions">
+      <button class="btn-unlock-go" onclick="redeemCode()">✅ Unlock</button>
+      <button class="btn-close-lock" onclick="closeLockModal()">Cancel</button>
+    </div>
+    <div style="text-align:center;font-size:11px;color:var(--ace-muted);margin-top:10px;">
+      No code? <a href="https://wa.me/919556436685?text=Hi, I need an unlock code for a CUET test" target="_blank" style="color:#25D366;font-weight:700;">Get one on WhatsApp →</a>
+    </div>
+  </div>
+</div>
+
+<!-- Scripts -->
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
+<script src="firebase-config.js"></script>
+<script src="utils.js"></script>
+<script src="questions.js"></script>
+
+<script>
+let user = null;
+let selectedTestId = null;
+let currentFilter = 'all';
+let aiHistory = [];
+let aiApiKey = null;
+let tipsIndex = 0;
+
+const TIPS = [
+  'In CUET, attempt easy questions first. Don\'t get stuck on hard ones — mark and move on.',
+  'The marking scheme is +5 for correct, −1 for wrong. Skip if less than 20% confident.',
+  'General Test (Section III) covers GK, Current Affairs, Reasoning, and Quantitative Ability.',
+  'Practice with the timer ON from day one — time management is the #1 CUET skill.',
+  'For English, focus on Reading Comprehension — it carries the most marks in Section II.',
+  'Revise NCERT Physics chapters: Motion, Electricity, Light, and Modern Physics for Section II.',
+  'In Chemistry, prioritize Organic Chemistry reactions and Chemical Bonding concepts.',
+  'Current Affairs: Focus on the last 12 months — read newspaper summaries daily.',
+  'Use the "Mark for Review" feature during the test — come back to flagged questions.',
+  'Your CUET score determines admission — even 5–10 extra marks can change your college.',
+];
+
+requireAuth(function(authUser) {
+  user = authUser;
+
+  // Populate header
+  document.getElementById('uName').textContent = user.name;
+  document.getElementById('uRoll').textContent = user.rollNumber;
+  document.getElementById('uAvatar').textContent = user.name.split(' ').slice(0,2).map(w=>w[0]).join('').toUpperCase();
+  document.getElementById('heroName').textContent = user.name.split(' ')[0];
+
+  // Populate data
+  loadStats();
+  renderTests('all');
+  renderHistory();
+  loadLeaderboard();
+  loadSubjectProgress();
+  showTip();
+  loadAIKey();
+});
+
+// ─── STATS ─────────────────────────────────────────────────────────────────
+function loadStats() {
+  const all = Store.get('allScores', []);
+  const mine = all.filter(s => s.userId === user.rollNumber);
+  const testCount = mine.length;
+  const best = mine.length ? Math.max.apply(null, mine.map(s => s.netScore)) : null;
+  const avgAcc = mine.length ? Math.round(mine.reduce((a,s) => a + (s.correct / Math.max(s.attempted,1)),0) / mine.length * 100) : null;
+
+  document.getElementById('statTests').textContent = testCount;
+  document.getElementById('statBest').textContent = best !== null ? best : '—';
+  document.getElementById('statAcc').textContent = avgAcc !== null ? avgAcc + '%' : '—';
+  document.getElementById('statFree').textContent = TEST_LIST.filter(t=>t.isFree).length;
+
+  if (testCount > 3) document.getElementById('heroBadge').textContent = '🌟 Active Learner';
+}
+
+// ─── SUBJECT TABS ───────────────────────────────────────────────────────────
+function filterTab(el, subject) {
+  document.querySelectorAll('.stab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  currentFilter = subject;
+  renderTests(subject);
+}
+
+// ─── RENDER TESTS ────────────────────────────────────────────────────────────
+function renderTests(filter) {
+  const grid = document.getElementById('testsGrid');
+  const filtered = filter === 'all' ? TEST_LIST : TEST_LIST.filter(t => t.subject === filter);
+
+  // Update counts
+  const subjects = ['General Test','Physics','Chemistry','English','GAT'];
+  subjects.forEach(s => {
+    const el = document.getElementById('cnt-' + s.toLowerCase().replace(' test','').replace(' ',''));
+    if (el) el.textContent = TEST_LIST.filter(t=>t.subject===s).length;
+  });
+  document.getElementById('cnt-all').textContent = TEST_LIST.length;
+  document.getElementById('tabCount').textContent = filtered.length + ' test' + (filtered.length!==1?'s':'') + ' shown';
+
+  if (!filtered.length) {
+    grid.innerHTML = '<div style="text-align:center;padding:40px;color:var(--ace-muted);">No tests in this category yet.</div>';
+    return;
+  }
+
+  const icons = { 'Physics':'⚗️', 'Chemistry':'🧪', 'English':'📖', 'GAT':'🧠', 'General Test':'📋', 'History':'📜' };
+  const iconBg = { 'Physics':'icon-physics', 'Chemistry':'icon-chemistry', 'English':'icon-english', 'GAT':'icon-gat', 'General Test':'icon-general', 'History':'icon-general' };
+
+  grid.innerHTML = filtered.map(test => {
+    const unlocked = isTestUnlocked(user.rollNumber, test.id);
+    const hist = getTestHist(test.id);
+    const best = hist.length ? Math.max.apply(null, hist.map(h=>h.netScore)) : null;
+    const isNew = test.isNew;
+    const cardClass = test.isFree ? 'is-free' : (unlocked ? '' : 'is-locked');
+
+    const badge = test.isFree
+      ? '<span class="badge-free">✅ FREE</span>'
+      : unlocked ? '<span class="badge-free">✅ Unlocked</span>'
+      : '<span class="badge-locked">🔒 Premium</span>';
+    const newBadge = isNew ? '<span class="badge-new">NEW</span>' : '';
+
+    const histRow = hist.length ? `
+      <div class="test-history-row">
+        <span class="history-chip">🏆 Best: ${best}/${test.attemptLimit*5}</span>
+        <span class="history-chip">🔁 ${hist.length} attempt${hist.length!==1?'s':''}</span>
+      </div>` : '';
+
+    const action = unlocked
+      ? `<button class="btn-start-test" onclick="startTest('${test.id}')">▶ ${hist.length ? 'Reattempt' : 'Start Test'}</button>`
+      : `<div class="test-price-tag">₹${test.price}</div><button class="btn-unlock-test" onclick="openLockModal('${test.id}')">🔒 Unlock</button>`;
+
+    return `<div class="test-card ${cardClass}">
+      <div class="test-subject-icon ${iconBg[test.subject]||'icon-general'}">${icons[test.subject]||'📋'}</div>
+      <div class="test-body">
+        <div class="test-title-row">
+          <span class="test-name">${test.title}</span>
+          ${badge}${newBadge}
+        </div>
+        <div class="test-meta-row">
+          <span>📝 ${test.totalQuestions} Qs</span>
+          <span>✏️ Attempt ${test.attemptLimit}</span>
+          <span>⏱ ${test.durationMinutes} min</span>
+          <span>📌 +5/−1</span>
+        </div>
+        ${histRow}
+      </div>
+      <div class="test-actions">${action}</div>
+    </div>`;
+  }).join('');
+}
+
+function getTestHist(testId) {
+  return Store.get('allScores', []).filter(s => s.testId === testId && s.userId === user.rollNumber);
+}
+
+function startTest(testId) {
+  Store.set('activeTestId', testId);
+  Store.set('examStartFresh', true);
+  window.location.href = 'exam.html';
+}
+
+function checkResult(e) {
+  if (!Store.get('lastResult')) { e.preventDefault(); showToast('No recent result. Complete a test first.', 'info'); }
+}
+
+// ─── HISTORY ──────────────────────────────────────────────────────────────────
+function renderHistory() {
+  const all = Store.get('allScores', []);
+  const mine = all.filter(s => s.userId === user.rollNumber).sort((a,b) => new Date(b.calculatedAt) - new Date(a.calculatedAt)).slice(0, 10);
+  const table = document.getElementById('histTable');
+  const noHist = document.getElementById('noHist');
+  const tbody = document.getElementById('histBody');
+
+  if (!mine.length) { table.style.display = 'none'; noHist.style.display = 'block'; return; }
+  noHist.style.display = 'none';
+  table.style.display = 'table';
+
+  tbody.innerHTML = mine.map(h => {
+    const test = TEST_LIST.find(t=>t.id===h.testId);
+    const max = ((test&&test.attemptLimit)||40)*5;
+    const pct = Math.round((h.netScore/max)*100);
+    const cls = pct>=70?'chip-high':pct>=40?'chip-mid':'chip-low';
+    const acc = h.attempted ? Math.round((h.correct/h.attempted)*100) : 0;
+    return `<tr>
+      <td><strong>${(test&&test.title)||h.testId}</strong></td>
+      <td>${formatDate(h.calculatedAt)}</td>
+      <td><span class="score-chip ${cls}">${h.netScore}/${max}</span></td>
+      <td>${acc}%</td>
+      <td><a href="result.html" style="font-size:12px;color:var(--ace-navy);font-weight:700;" onclick="Store.set('lastResult', Store.get('allScores',[]).find(s=>s.sessionId==='${h.sessionId}'))">📋 View</a></td>
+    </tr>`;
+  }).join('');
+}
+
+// ─── LEADERBOARD ────────────────────────────────────────────────────────────
+function loadLeaderboard() {
+  const container = document.getElementById('liveRankings');
+  if (!window.firebaseDB) {
+    container.innerHTML = '<div style="text-align:center;font-size:11px;color:var(--ace-muted);padding:8px;">Firebase not connected</div>';
+    return;
+  }
+  window.firebaseDB.collection('scores').orderBy('netScore','desc').limit(8)
+    .onSnapshot(snap => {
+      if (snap.empty) { container.innerHTML = '<div style="text-align:center;font-size:11px;color:var(--ace-muted);padding:8px;">No rankings yet — be first!</div>'; return; }
+      const medals = ['🥇','🥈','🥉'];
+      container.innerHTML = snap.docs.map((doc,i) => {
+        const d = doc.data();
+        const isMe = d.userId === user.rollNumber;
+        return `<div class="lb-row${isMe?' me':''}">
+          <span class="lb-medal">${medals[i]||i+1}</span>
+          <span class="lb-name">${d.userName}${isMe?' (You)':''}</span>
+          <span class="lb-score">${d.netScore}</span>
+        </div>`;
+      }).join('');
+    }, () => { container.innerHTML = '<div style="font-size:11px;color:var(--ace-muted);text-align:center;padding:8px;">Rankings unavailable</div>'; });
+}
+
+// ─── SUBJECT PROGRESS ───────────────────────────────────────────────────────
+function loadSubjectProgress() {
+  const all = Store.get('allScores', []);
+  const mine = all.filter(s => s.userId === user.rollNumber);
+  const subjects = ['General Test','Physics','Chemistry','English','GAT'];
+  const container = document.getElementById('subjectProgress');
+
+  if (!mine.length) { container.innerHTML = '<div style="text-align:center;color:var(--ace-muted);font-size:12px;padding:8px;">Take tests to see progress</div>'; return; }
+
+  container.innerHTML = subjects.map(sub => {
+    const subTests = TEST_LIST.filter(t=>t.subject===sub);
+    const attempted = subTests.filter(t => mine.some(s=>s.testId===t.id)).length;
+    const pct = subTests.length ? Math.round((attempted/subTests.length)*100) : 0;
+    return `<div class="progress-bar-wrap">
+      <div class="progress-label"><span>${sub}</span><span>${attempted}/${subTests.length}</span></div>
+      <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
+    </div>`;
+  }).join('');
+}
+
+// ─── TIPS ────────────────────────────────────────────────────────────────────
+function showTip() { document.getElementById('tipText').textContent = TIPS[tipsIndex % TIPS.length]; }
+function nextTip() { tipsIndex++; showTip(); }
+
+// ─── LOCK MODAL ──────────────────────────────────────────────────────────────
+function openLockModal(testId) {
+  selectedTestId = testId;
+  const test = TEST_LIST.find(t=>t.id===testId);
+  if (!test) return;
+  document.getElementById('lpSingle').href = 'https://wa.me/919556436685?text=Hi, I want Single Test: ' + test.title + ' for ₹49';
+  document.getElementById('lpSubject').href = 'https://wa.me/919556436685?text=Hi, I want ' + test.subject + ' Subject Pack for ₹149';
+  document.getElementById('lpSubjectText').textContent = 'Unlock all ' + test.subject + ' tests';
+  document.getElementById('lockCodeInput').value = '';
+  document.getElementById('lockCodeErr').style.display = 'none';
+  document.getElementById('lockCodeOk').style.display = 'none';
+  document.getElementById('lockOverlay').classList.add('open');
+}
+function closeLockModal() { document.getElementById('lockOverlay').classList.remove('open'); }
+
+function redeemCode() {
+  const code = document.getElementById('lockCodeInput').value.trim().toUpperCase();
+  const errEl = document.getElementById('lockCodeErr');
+  const okEl = document.getElementById('lockCodeOk');
+  errEl.style.display = 'none'; okEl.style.display = 'none';
+  if (!isValidCodeFormat(code)) { errEl.textContent = 'Invalid format. Use: CUET-XXXX-XXXX'; errEl.style.display = 'block'; return; }
+  const result = validateUnlockCode(code, user.rollNumber, selectedTestId);
+  if (result.ok) {
+    okEl.textContent = '🎉 ' + result.msg; okEl.style.display = 'block';
+    setTimeout(() => { closeLockModal(); renderTests(currentFilter); renderHistory(); }, 2000);
+  } else {
+    errEl.textContent = result.msg; errEl.style.display = 'block';
+  }
+}
+
+document.getElementById('lockCodeInput').addEventListener('input', function() {
+  let v = this.value.replace(/[^A-Z0-9]/gi,'').toUpperCase();
+  if (v.length > 4) v = v.slice(0,4)+'-'+v.slice(4);
+  if (v.length > 9) v = v.slice(0,9)+'-'+v.slice(9);
+  this.value = v.slice(0,14);
+});
+
+// ─── AI GUIDE ─────────────────────────────────────────────────────────────────
+// callAI is defined in utils.js - supports nvidia, anthropic, gemini, openai, groq
+async function loadAIKey() {
+  // Key loading is handled by callAI() via getStoredAPIKey() in utils.js
+}
+
+function openAIChat() { document.getElementById('aiChatOverlay').classList.add('open'); document.getElementById('aiInput').focus(); }
+function closeAIChat() { document.getElementById('aiChatOverlay').classList.remove('open'); }
+function handleOverlayClick(e) { if (e.target === document.getElementById('aiChatOverlay')) closeAIChat(); }
+
+function sendQuick(msg) {
+  document.getElementById('aiQuickBtns').style.display = 'none';
+  document.getElementById('aiInput').value = msg;
+  sendAIMessage();
+}
+
+async function sendAIMessage() {
+  const input = document.getElementById('aiInput');
+  const msg = input.value.trim();
+  if (!msg) return;
+  input.value = '';
+
+  appendMessage(msg, 'user');
+  aiHistory.push({ role: 'user', content: msg });
+
+  const sendBtn = document.getElementById('aiSendBtn');
+  sendBtn.disabled = true;
+  const loadingEl = appendMessage('<div class="ai-typing"><div class="ai-dot"></div><div class="ai-dot"></div><div class="ai-dot"></div></div>', 'bot loading');
+
+  const systemPrompt = `You are AceGuide, a friendly CUET preparation assistant for CUETAce. Help Indian students prepare for CUET (NTA).
+Free tests: General, Physics, Chemistry, English, GAT. Premium from ₹49. Marking: +5 correct, -1 wrong. WhatsApp: +91 9556436685.
+Student: ${user.name} (${user.rollNumber}). Be concise (2-4 sentences), warm, practical.`;
+
+  try {
+    const reply = await callAI(msg, systemPrompt);
+    loadingEl.remove();
+    appendMessage(reply || 'No response. Try again.', 'bot');
+    aiHistory.push({ role: 'assistant', content: reply });
+    if (aiHistory.length > 20) aiHistory = aiHistory.slice(-20);
+  } catch(err) {
+    loadingEl.remove();
+    const fallback = err.message === 'NO_KEY'
+      ? 'AceGuide AI needs an API key — admin adds one at <strong>/admin-login.html</strong>.<br><br>📌 Start with a free test. 📌 Use the Answer Sheet PDF to review. 📌 WhatsApp: <a href="https://wa.me/919556436685" target="_blank" style="color:#003087;">+91 9556436685</a>'
+      : 'Sorry, couldn\'t connect right now. Please try again!';
+    appendMessage(fallback, 'bot');
+  }
+  sendBtn.disabled = false;
+}
+
+
+function appendMessage(text, classes) {
+  const container = document.getElementById('aiMessages');
+  const el = document.createElement('div');
+  el.className = 'ai-msg ' + classes;
+  el.innerHTML = text;
+  container.appendChild(el);
+  container.scrollTop = container.scrollHeight;
+  return el;
+}
+</script>
+</body>
+</html>

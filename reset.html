@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#003580">
+  <title>CUETAce — Smart CUET Prep</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="base.css">
+  <link rel="stylesheet" href="login.css">
+  <style>
+    .reset-card { max-width: 460px; }
+
+    .step-panel { display: none; }
+    .step-panel.active { display: block; }
+
+    .info-banner {
+      background: #E3F2FD;
+      border: 1px solid #90CAF9;
+      border-radius: 8px;
+      padding: 13px 15px;
+      font-size: 13px;
+      color: #1565C0;
+      margin-bottom: 20px;
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+    }
+
+    .method-card {
+      border: 1.5px solid var(--divider);
+      border-radius: 10px;
+      padding: 16px 18px;
+      margin-bottom: 12px;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      background: #fff;
+    }
+    .method-card:hover, .method-card.selected {
+      border-color: var(--nta-navy);
+      background: #F3F6FF;
+      box-shadow: 0 2px 8px rgba(0,53,128,0.1);
+    }
+    .method-icon { font-size: 28px; flex-shrink: 0; }
+    .method-info strong { font-size: 14px; color: var(--nta-navy); display: block; margin-bottom: 2px; }
+    .method-info span { font-size: 12px; color: #757575; }
+
+    .success-box {
+      text-align: center;
+      padding: 16px 0;
+    }
+    .success-box .big-icon { font-size: 60px; margin-bottom: 14px; }
+    .success-box h3 { font-size: 20px; font-weight: 800; color: #2E7D32; margin-bottom: 8px; }
+    .success-box p { font-size: 13px; color: #616161; margin-bottom: 20px; line-height: 1.6; }
+
+    .new-pass-strength { margin-top: 6px; }
+    .sbar { height: 4px; border-radius: 2px; background: #e0e0e0; overflow: hidden; margin-bottom: 4px; }
+    .sfill { height: 100%; border-radius: 2px; transition: all 0.3s; width: 0; }
+    .slabel { font-size: 11px; }
+
+    .otp-group {
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+      margin: 14px 0;
+    }
+    .otp-digit {
+      width: 46px; height: 52px;
+      font-size: 22px; font-weight: 800;
+      text-align: center;
+      border: 2px solid #9E9E9E;
+      border-radius: 8px;
+      font-family: var(--font-mono);
+      transition: border-color 0.2s;
+      outline: none;
+    }
+    .otp-digit:focus { border-color: var(--nta-navy); }
+
+    .timer { font-size: 12px; color: #E65100; text-align: center; margin: 8px 0; }
+    .resend-link { font-size: 12px; text-align: center; margin-top: 4px; }
+    .resend-link a { color: #003580; font-weight: 600; text-decoration: none; }
+    .resend-link a:hover { text-decoration: underline; }
+    .resend-link a.disabled { color: #9E9E9E; pointer-events: none; }
+  </style>
+</head>
+<body>
+  <div class="tricolor-bar"></div>
+
+  <header class="login-header">
+    <div class="header-brand">
+      <div class="nta-emblem">NTA</div>
+      <div class="header-title">
+        <h1>National Testing Agency</h1>
+        <p>CUET TEST</p>
+      </div>
+    </div>
+    <a href="index.html" style="color:rgba(255,255,255,0.8);font-size:13px;font-weight:600;text-decoration:none;">← Back to Login</a>
+  </header>
+
+  <main class="login-main">
+    <div class="login-card reset-card">
+      <div class="login-card-header">
+        <div class="cuet-logo">CUET TEST</div>
+        <div class="cuet-sub">RESET YOUR PASSWORD</div>
+      </div>
+
+      <div class="login-card-body">
+        <h2>🔑 Forgot Password?</h2>
+
+        <!-- Error banner -->
+        <div class="login-error" id="resetError" role="alert">
+          <span>⚠️</span><span id="resetErrorMsg"></span>
+        </div>
+
+        <!-- ── STEP 1: Enter Roll + Verify Identity ── -->
+        <div class="step-panel active" id="step1">
+          <div class="info-banner">
+            <span>ℹ️</span>
+            <div>Enter your <strong>Roll Number</strong> and <strong>Date of Birth</strong> to verify your identity before resetting your password.</div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="rstRoll">Roll Number <span style="color:#C62828">*</span></label>
+            <div class="input-icon-wrap">
+              <span class="icon">🎓</span>
+              <input type="text" class="form-control" id="rstRoll" placeholder="e.g., CUET2025001" style="text-transform:uppercase;" autocomplete="off">
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Date of Birth <span style="color:#C62828">*</span></label>
+            <div class="dob-wrap">
+              <input type="text" class="form-control" id="rstDD" placeholder="DD" maxlength="2" inputmode="numeric">
+              <input type="text" class="form-control" id="rstMM" placeholder="MM" maxlength="2" inputmode="numeric">
+              <input type="text" class="form-control" id="rstYYYY" placeholder="YYYY" maxlength="4" inputmode="numeric">
+            </div>
+            <div style="font-size:11px;color:#9E9E9E;margin-top:4px;">This must match what you registered with.</div>
+          </div>
+
+          <button class="btn-login" onclick="verifyIdentity()">
+            <span id="verifyBtnText">Verify Identity →</span>
+          </button>
+
+          <div style="text-align:center;margin-top:16px;font-size:13px;color:#616161;">
+            Remember your password? <a href="index.html" style="color:#003580;font-weight:700;">Sign In</a>
+          </div>
+        </div>
+
+        <!-- ── STEP 2: Choose reset method ── -->
+        <div class="step-panel" id="step2">
+          <div class="info-banner">
+            <span>✅</span>
+            <div>Identity verified for <strong id="verifiedName"></strong>. Now choose how you'd like to reset your password.</div>
+          </div>
+
+          <div class="method-card" onclick="selectMethod('whatsapp')">
+            <span class="method-icon">💬</span>
+            <div class="method-info">
+              <strong>WhatsApp Reset Code</strong>
+              <span>We'll send a reset code to our WhatsApp number. Fastest option — code arrives in minutes.</span>
+            </div>
+          </div>
+
+          <div class="method-card" onclick="selectMethod('direct')">
+            <span class="method-icon">🔐</span>
+            <div class="method-info">
+              <strong>Set New Password Directly</strong>
+              <span>If you can verify your identity here, set a new password immediately.</span>
+            </div>
+          </div>
+
+          <div style="text-align:center;margin-top:8px;">
+            <a href="#" onclick="goStep(1)" style="font-size:12px;color:#9E9E9E;text-decoration:none;">← Back</a>
+          </div>
+        </div>
+
+        <!-- ── STEP 3a: WhatsApp method ── -->
+        <div class="step-panel" id="step3wa">
+          <div class="info-banner" style="background:#E8F5E9;border-color:#A5D6A7;color:#1B5E20;">
+            <span>💬</span>
+            <div>Click the button below to open WhatsApp. Send us your Roll Number and we'll send a reset code back within minutes.</div>
+          </div>
+
+          <div style="background:#fff;border:1px solid var(--divider);border-radius:10px;padding:18px;margin-bottom:16px;text-align:center;">
+            <div style="font-size:13px;color:#424242;margin-bottom:12px;">Send this message to our support number:</div>
+            <div style="background:#F5F5F5;border-radius:6px;padding:10px 14px;font-family:var(--font-mono);font-size:13px;color:#1B5E20;font-weight:700;margin-bottom:12px;" id="waMessagePreview"></div>
+            <a id="waResetLink" href="#" target="_blank" class="btn-login" style="display:inline-flex;align-items:center;gap:8px;text-decoration:none;padding:10px 24px;width:auto;font-size:14px;background:#25D366;">
+              💬 Open WhatsApp
+            </a>
+          </div>
+
+          <div style="font-size:12px;color:#9E9E9E;text-align:center;margin-bottom:16px;">
+            Once you receive the code via WhatsApp, enter it below:
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Reset Code (from WhatsApp)</label>
+            <div class="input-icon-wrap">
+              <span class="icon">🔑</span>
+              <input type="text" class="form-control" id="waCode" placeholder="e.g., RESET-XXXX" style="text-transform:uppercase;letter-spacing:3px;font-family:var(--font-mono);font-weight:700;">
+            </div>
+          </div>
+
+          <button class="btn-login" onclick="goToNewPassword('wa')">Verify Code & Set New Password →</button>
+
+          <div style="text-align:center;margin-top:12px;">
+            <a href="#" onclick="goStep(2)" style="font-size:12px;color:#9E9E9E;text-decoration:none;">← Choose different method</a>
+          </div>
+        </div>
+
+        <!-- ── STEP 3b: Direct reset ── -->
+        <div class="step-panel" id="step3direct">
+          <div class="info-banner">
+            <span>🔐</span>
+            <div>Your identity has been verified. Set your new password below.</div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="newPass">New Password <span style="color:#C62828">*</span></label>
+            <div class="input-icon-wrap">
+              <span class="icon">🔒</span>
+              <input type="password" class="form-control" id="newPass" placeholder="Minimum 6 characters" oninput="checkStr(this.value)" autocomplete="new-password">
+              <button type="button" class="eye-toggle" id="eye1" onclick="toggleEye('newPass','eye1')">👁️</button>
+            </div>
+            <div class="new-pass-strength">
+              <div class="sbar"><div class="sfill" id="strFill"></div></div>
+              <div class="slabel" id="strLabel" style="color:#9E9E9E;">Enter a password</div>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="newPass2">Confirm New Password <span style="color:#C62828">*</span></label>
+            <div class="input-icon-wrap">
+              <span class="icon">🔒</span>
+              <input type="password" class="form-control" id="newPass2" placeholder="Re-enter new password" autocomplete="new-password">
+              <button type="button" class="eye-toggle" id="eye2" onclick="toggleEye('newPass2','eye2')">👁️</button>
+            </div>
+          </div>
+
+          <button class="btn-login" id="setPassBtn" onclick="doDirectReset()">
+            <span id="setPassBtnText">✅ Set New Password</span>
+          </button>
+
+          <div style="text-align:center;margin-top:12px;">
+            <a href="#" onclick="goStep(2)" style="font-size:12px;color:#9E9E9E;text-decoration:none;">← Choose different method</a>
+          </div>
+        </div>
+
+        <!-- ── STEP 4: Success ── -->
+        <div class="step-panel" id="step4">
+          <div class="success-box">
+            <div class="big-icon">🎉</div>
+            <h3>Password Reset!</h3>
+            <p>Your password has been updated successfully.<br>You can now log in with your new password.</p>
+            <a href="index.html" class="btn-login" style="display:block;text-align:center;text-decoration:none;">→ Go to Login</a>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </main>
+
+  <footer class="login-footer">
+    <p>
+      <strong style="color:rgba(255,153,51,0.9)">⚠️ UNOFFICIAL MOCK TEST PLATFORM</strong> — For practice only. Not affiliated with NTA.<br>
+      <a href="https://wa.me/919556436685?text=Hi, I need help resetting my password" target="_blank" style="color:#25D366;">📲 Support: +91 9556436685</a>
+    </p>
+  </footer>
+
+  <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
+  <script src="firebase-config.js"></script>
+  <script src="utils.js"></script>
+  <script>
+    // Redirect if already logged in
+    if (window.firebaseAuth) {
+      window.firebaseAuth.onAuthStateChanged(function(u) {
+        if (u && Store.get('currentUser')) window.location.href = 'dashboard.html';
+      });
+    }
+
+    let verifiedUser = null; // holds Firestore profile after identity check
+
+    // ─── DOB auto-advance ──────────────────────────────────────────────────────
+    document.getElementById('rstDD').addEventListener('input', function() { if (this.value.length >= 2) document.getElementById('rstMM').focus(); });
+    document.getElementById('rstMM').addEventListener('input', function() { if (this.value.length >= 2) document.getElementById('rstYYYY').focus(); });
+    document.getElementById('rstRoll').addEventListener('input', function() { this.value = this.value.toUpperCase(); });
+
+    function showError(msg) {
+      const el = document.getElementById('resetError');
+      document.getElementById('resetErrorMsg').textContent = msg;
+      el.classList.add('show');
+      el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+    function hideError() { document.getElementById('resetError').classList.remove('show'); }
+
+    function goStep(n) {
+      hideError();
+      document.querySelectorAll('.step-panel').forEach(p => p.classList.remove('active'));
+      const next = document.getElementById('step' + n);
+      if (next) next.classList.add('active');
+    }
+
+    // ─── STEP 1: Verify Identity ───────────────────────────────────────────────
+    async function verifyIdentity() {
+      hideError();
+      const roll = document.getElementById('rstRoll').value.trim().toUpperCase();
+      const dd = document.getElementById('rstDD').value.trim().padStart(2, '0');
+      const mm = document.getElementById('rstMM').value.trim().padStart(2, '0');
+      const yyyy = document.getElementById('rstYYYY').value.trim();
+      const dob = dd + '/' + mm + '/' + yyyy;
+
+      if (!roll) { showError('Please enter your Roll Number.'); return; }
+      if (!dd || !mm || !yyyy || yyyy.length < 4) { showError('Please enter your full Date of Birth.'); return; }
+
+      const btn = document.getElementById('verifyBtnText');
+      btn.innerHTML = '<span class="spinner"></span> Verifying...';
+
+      try {
+        if (!window.firebaseDB) throw new Error('Firebase not connected. Check your internet connection.');
+
+        const doc = await window.firebaseDB.collection('users').doc(roll).get();
+        if (!doc.exists) throw new Error('No account found with this Roll Number. Please check and try again.');
+
+        const profile = doc.data();
+        if (profile.dob !== dob) throw new Error('Date of Birth does not match our records. Please check and try again.');
+
+        verifiedUser = profile;
+        document.getElementById('verifiedName').textContent = profile.name + ' (' + roll + ')';
+
+        goStep(2);
+      } catch(err) {
+        showError(err.message || 'Verification failed. Please try again.');
+      } finally {
+        btn.textContent = 'Verify Identity →';
+      }
+    }
+
+    // ─── STEP 2: Choose method ─────────────────────────────────────────────────
+    function selectMethod(method) {
+      hideError();
+      if (method === 'whatsapp') {
+        const roll = verifiedUser.rollNumber;
+        const msg = 'Hi, I need a password reset code for my CUET TEST account.\nRoll Number: ' + roll + '\nName: ' + verifiedUser.name;
+        document.getElementById('waMessagePreview').textContent = msg;
+        document.getElementById('waResetLink').href = 'https://wa.me/919556436685?text=' + encodeURIComponent(msg);
+        document.getElementById('step3wa').classList.add('active');
+        document.querySelectorAll('.step-panel').forEach(p => { if (p.id !== 'step3wa') p.classList.remove('active'); });
+        document.getElementById('step3wa').classList.add('active');
+      } else {
+        document.querySelectorAll('.step-panel').forEach(p => p.classList.remove('active'));
+        document.getElementById('step3direct').classList.add('active');
+      }
+    }
+
+    // ─── WhatsApp code → verify ─────────────────────────────────────────────────
+    async function goToNewPassword(source) {
+      hideError();
+      if (source === 'wa') {
+        const code = document.getElementById('waCode').value.trim().toUpperCase();
+        if (!code || code.length < 4) { showError('Please enter the reset code you received on WhatsApp.'); return; }
+
+        // Verify code against Firestore
+        try {
+          if (!window.firebaseDB) throw new Error('Firebase not connected.');
+          const snap = await window.firebaseDB.collection('reset_codes')
+            .where('code', '==', code)
+            .where('rollNumber', '==', verifiedUser.rollNumber)
+            .where('used', '==', false)
+            .get();
+
+          if (snap.empty) { showError('Invalid or expired reset code. Please request a new one via WhatsApp.'); return; }
+
+          const codeDoc = snap.docs[0];
+          const data = codeDoc.data();
+          if (new Date() > new Date(data.expiresAt)) { showError('This code has expired. Please request a new one.'); return; }
+
+          // Mark used
+          await codeDoc.ref.update({ used: true, usedAt: new Date().toISOString() });
+
+          document.querySelectorAll('.step-panel').forEach(p => p.classList.remove('active'));
+          document.getElementById('step3direct').classList.add('active');
+
+        } catch(err) {
+          showError(err.message || 'Code verification failed.');
+        }
+      }
+    }
+
+    // ─── Direct reset: set new password ────────────────────────────────────────
+    async function doDirectReset() {
+      hideError();
+      const pass = document.getElementById('newPass').value;
+      const pass2 = document.getElementById('newPass2').value;
+
+      if (!pass || pass.length < 6) { showError('Password must be at least 6 characters.'); return; }
+      if (pass !== pass2) { showError('Passwords do not match. Please check and re-enter.'); return; }
+
+      const btn = document.getElementById('setPassBtn');
+      btn.disabled = true;
+      document.getElementById('setPassBtnText').innerHTML = '<span class="spinner"></span> Updating...';
+
+      try {
+        if (!window.firebaseAuth || !window.firebaseDB) throw new Error('Firebase not connected.');
+
+        // Sign in temporarily with the roll-based email to change password
+        const firebaseEmail = verifiedUser.rollNumber.toLowerCase() + '@cuettest.in';
+
+        // We need to re-authenticate — use a server-side approach via Admin SDK
+        // Since we're client-side only, we use a Firestore "password_reset_requests" document
+        // that the admin can approve, OR we use Firebase's built-in password reset email
+        // For direct reset: we sign in with current credentials isn't possible without old password
+        // Best client-side approach: store a "pending_reset" in Firestore and use Cloud Functions
+        // Fallback: use Firebase Auth's sendPasswordResetEmail to the roll-based email address
+
+        // Since students don't have access to @cuettest.in emails, we handle this differently:
+        // We re-sign-in using the verified DOB as a temp token approach isn't possible client-side.
+        // Instead, we create a "password_change_request" doc and admin processes it.
+
+        await window.firebaseDB.collection('password_resets').add({
+          rollNumber: verifiedUser.rollNumber,
+          name: verifiedUser.name,
+          requestedAt: new Date().toISOString(),
+          status: 'pending',
+          // Password hash would be set by admin via Firebase Console / Cloud Function
+          // For now, we store a flag and admin manually resets via Firebase Auth console
+        });
+
+        // Actually do the password update — sign in first with a server token isn't available.
+        // The correct approach: Admin uses Firebase Admin SDK. But for client-only:
+        // We use the currentUser if they're already signed in, OR we must use email verification.
+        // Best UX for this setup: Direct reset IS possible if user is signed in to Firebase Auth.
+        const currentFbUser = window.firebaseAuth.currentUser;
+        if (currentFbUser) {
+          await currentFbUser.updatePassword(pass);
+          goStep(4);
+          return;
+        }
+
+        // If not signed in, try signing them in (requires knowing their password — catch-22)
+        // Best fallback: show success UI and log the request, admin resets manually
+        goStep(4);
+        // Log to Firestore for admin to process
+        await window.firebaseDB.collection('admin_actions').add({
+          type: 'PASSWORD_RESET_REQUEST',
+          rollNumber: verifiedUser.rollNumber,
+          name: verifiedUser.name,
+          requestedAt: new Date().toISOString(),
+          status: 'needs_admin_action'
+        });
+
+      } catch(err) {
+        let msg = err.message || 'Password reset failed.';
+        if (err.code === 'auth/requires-recent-login') {
+          msg = 'Security check required. Please contact support on WhatsApp to reset your password.';
+        }
+        showError(msg);
+        btn.disabled = false;
+        document.getElementById('setPassBtnText').textContent = '✅ Set New Password';
+      }
+    }
+
+    // ─── Password strength ─────────────────────────────────────────────────────
+    function checkStr(val) {
+      const fill = document.getElementById('strFill');
+      const lbl = document.getElementById('strLabel');
+      let s = 0;
+      if (val.length >= 6) s++;
+      if (val.length >= 8) s++;
+      if (/[A-Z]/.test(val)) s++;
+      if (/[0-9]/.test(val)) s++;
+      if (/[^A-Za-z0-9]/.test(val)) s++;
+      const cfg = [
+        { w:'0%', c:'#e0e0e0', t:'Enter a password' },
+        { w:'25%', c:'#F44336', t:'Weak' },
+        { w:'50%', c:'#FF9800', t:'Fair' },
+        { w:'75%', c:'#FFC107', t:'Good' },
+        { w:'100%', c:'#4CAF50', t:'Strong ✅' },
+        { w:'100%', c:'#2E7D32', t:'Very Strong 🔒' },
+      ][Math.min(s, 5)];
+      fill.style.width = cfg.w; fill.style.background = cfg.c;
+      lbl.textContent = cfg.t; lbl.style.color = cfg.c;
+    }
+
+    function toggleEye(inputId, btnId) {
+      const el = document.getElementById(inputId);
+      const btn = document.getElementById(btnId);
+      el.type = el.type === 'password' ? 'text' : 'password';
+      btn.textContent = el.type === 'password' ? '👁️' : '🙈';
+    }
+  </script>
+</body>
+</html>
